@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { api } from "./api";
-import LineBindingCard from "./LineBindingCard";
+import { api } from "../lib/api";
+import LineBindingCard from "../components/LineBindingCard";
 
 export default function Groups() {
   const navigate = useNavigate();
@@ -29,7 +29,7 @@ export default function Groups() {
     <main className="sheet">
       <div className="block">
         <div className="block-head">
-          <h2 className="block-title">群組</h2>
+          <h2 className="block-title">你的群組</h2>
           {groups?.length > 0 && <span className="block-note">{groups.length}</span>}
         </div>
 
@@ -42,14 +42,14 @@ export default function Groups() {
             {groups.map((g) => (
               <li key={g.id} className="row">
                 <div className="row-main">
-                  <div className="row-title">{g.name}</div>
-                  <div className="row-meta">
+                  <Link className="row-title row-link" to={`/g/${g.id}`}>
+                    {g.name}
+                  </Link>
+                  <span className="row-meta">
                     {g.members.map((m) => m.username).join("、")}
-                  </div>
+                  </span>
                 </div>
-                <Link className="quiet" to={`/g/${g.id}`}>
-                  開啟
-                </Link>
+                <span className="block-note">{g.members.length} 人</span>
               </li>
             ))}
           </ul>
@@ -59,7 +59,7 @@ export default function Groups() {
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="群組名稱，例如：民生東路 3F"
+            placeholder="例如：民生東路 3F"
             aria-label="群組名稱"
             required
           />

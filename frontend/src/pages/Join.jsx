@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { api } from "./api";
+import { api } from "../lib/api";
 
 /** 開啟邀請連結後自動加入群組，成功就進入該群組的帳本。 */
 export default function Join() {

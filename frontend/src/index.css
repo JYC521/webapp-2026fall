@@ -1,25 +1,30 @@
-/* HouseMate — 帳簿紙、墨藍、赤字紅。金額一律襯線 + 等寬數字。 */
+/* HouseMate — 門牌藍、磁磚白、印章紅。
+   唯一張揚的元素是藍底白字的門牌；其餘保持安靜。金額一律用 Overpass 等寬數字。 */
 
 :root {
-  --paper: #fcfcfa;
+  --tile: #edf0f1;
   --sheet: #ffffff;
-  --ink: #16202b;
-  --ink-soft: #5b6672;
-  --ink-faint: #8a929b;
-  --rule: #e6e5e0;
-  --rule-strong: #d3d2cc;
-  --debit: #9e2f26;
-  --focus: #2c5f8a;
+  --ink: #1a2230;
+  --ink-soft: #556070;
+  --ink-faint: #6c7583;
+  --rule: #e3e7ea;
+  --rule-strong: #c9d0d6;
+  --plate: #1c4e8e;
+  --plate-deep: #143b6d;
+  --plate-wash: #edf2f9;
+  --seal: #b02a21;
+  --seal-wash: #fbeeec;
+  --marker: #e8b10c;
+  --marker-wash: #fff7da;
 
-  --sans: "IBM Plex Sans", "Noto Sans TC", system-ui, sans-serif;
-  --serif: "IBM Plex Serif", "Noto Sans TC", Georgia, serif;
+  --font: "Overpass", "Chiron GoRound TC", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
 
   --t-fine: 12.5px;
-  --t-label: 13px;
+  --t-label: 13.5px;
   --t-body: 15px;
-  --t-lead: 18px;
-  --t-title: 24px;
-  --t-figure: 28px;
+  --t-head: 17px;
+  --t-title: 30px;
+  --t-figure: 32px;
 
   color-scheme: light;
 }
@@ -30,193 +35,211 @@
 
 body {
   margin: 0;
-  background: var(--paper);
+  background: var(--tile);
   color: var(--ink);
-  font: var(--t-body) / 1.55 var(--sans);
+  font: 400 var(--t-body) / 1.6 var(--font);
   -webkit-font-smoothing: antialiased;
 }
 
 h1,
 h2,
-h3 {
+h3,
+h4 {
   margin: 0;
-  font-weight: 600;
-  line-height: 1.25;
+  font-weight: 700;
+  line-height: 1.3;
 }
 
-/* 金額：整份設計的識別點 */
+a {
+  color: var(--plate);
+  text-underline-offset: 3px;
+}
+
+/* 金額 */
 .figure {
-  font-family: var(--serif);
+  font-family: var(--font);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum";
   white-space: nowrap;
   text-align: right;
 }
 .figure.debit {
-  color: var(--debit);
+  color: var(--seal);
+}
+
+/* ---------- 門牌：整套設計唯一的大動作 ---------- */
+
+.plate {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 100%;
+  padding: 18px 28px 16px;
+  border-radius: 12px;
+  background: var(--plate);
+  color: #fff;
+  /* 門牌的白色內框：外圈留一道藍邊，再畫一條白線 */
+  box-shadow:
+    inset 0 0 0 6px var(--plate),
+    inset 0 0 0 8px rgb(255 255 255 / 92%);
+}
+.plate-name {
+  font-size: var(--t-title);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.plate-roster {
+  margin: 0;
+  font-size: var(--t-label);
+  letter-spacing: 0.04em;
+  color: rgb(255 255 255 / 84%);
+}
+
+/* 小門牌：左上角的品牌字 */
+.wordmark {
+  display: inline-block;
+  padding: 5px 12px 3px;
+  border-radius: 6px;
+  background: var(--plate);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  box-shadow:
+    inset 0 0 0 3px var(--plate),
+    inset 0 0 0 4px rgb(255 255 255 / 90%);
 }
 
 /* ---------- 版面 ---------- */
 
 .page {
-  max-width: 660px;
+  max-width: 720px;
   margin: 0 auto;
-  padding: 20px 16px 64px;
+  padding: 20px 20px 72px;
 }
 
 .masthead {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 12px;
-  padding-bottom: 16px;
-}
-.wordmark {
-  font-family: var(--serif);
-  font-size: var(--t-lead);
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  margin-bottom: 28px;
 }
 .whoami {
-  font-size: var(--t-label);
-  color: var(--ink-soft);
   display: flex;
   align-items: baseline;
   gap: 10px;
+  font-size: var(--t-label);
+  color: var(--ink-soft);
 }
 
-/* 對帳單：一張連續的紙，用髮絲線分段，不用卡片牆 */
+.crumb {
+  display: inline-block;
+  margin-bottom: 14px;
+  color: var(--ink-soft);
+  font-size: var(--t-label);
+  text-decoration: none;
+}
+.crumb:hover {
+  color: var(--ink);
+}
+.crumb::before {
+  content: "‹";
+  margin-right: 6px;
+}
+
+.house-head {
+  margin-bottom: 22px;
+}
+
+/* 分頁：門牌藍粗底線標示目前畫面 */
+.screen-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+  margin: 0 4px 0;
+}
+.screen-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0 9px;
+  border-bottom: 3px solid transparent;
+  color: var(--ink-soft);
+  font-size: var(--t-body);
+  text-decoration: none;
+}
+.screen-nav a:hover {
+  color: var(--ink);
+}
+.screen-nav a.active {
+  color: var(--plate);
+  font-weight: 700;
+  border-bottom-color: var(--plate);
+}
+.count {
+  min-width: 20px;
+  padding: 1px 6px 0;
+  border-radius: 10px;
+  background: var(--seal);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 一張白紙，分段用留白與一條淡線 */
 .sheet {
   background: var(--sheet);
   border: 1px solid var(--rule);
-  border-radius: 6px;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.screen-nav + .sheet {
+  margin-top: -1px;
 }
 .block {
-  padding: 22px 24px;
-  border-bottom: 1px solid var(--rule);
+  padding: 26px 28px;
+  border-top: 1px solid var(--rule);
 }
-.block:last-child {
-  border-bottom: 0;
+.block:first-child {
+  border-top: 0;
 }
 .block-head {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 12px;
   margin-bottom: 14px;
 }
 .block-title {
-  font-size: var(--t-label);
-  font-weight: 600;
-  color: var(--ink-soft);
-  letter-spacing: 0.02em;
+  font-size: var(--t-head);
+  font-weight: 700;
+  color: var(--ink);
 }
 .block-note {
   font-size: var(--t-label);
   color: var(--ink-faint);
   font-variant-numeric: tabular-nums;
 }
-
-.sheet-head {
-  padding: 24px;
-  border-bottom: 1px solid var(--rule-strong);
-}
-.sheet-head h1 {
-  font-size: var(--t-title);
-  margin-bottom: 4px;
-}
-.roster {
+.block-lead {
+  margin: -6px 0 14px;
   font-size: var(--t-label);
-  color: var(--ink-soft);
-}
-
-/* 三個畫面的切換：帳本／結算紀錄／成員 */
-.screen-nav {
-  flex-wrap: wrap;
-  display: flex;
-  gap: 20px;
-  margin-top: 18px;
-}
-.screen-nav a {
-  padding-bottom: 4px;
-  border-bottom: 2px solid transparent;
-  color: var(--ink-soft);
-  text-decoration: none;
-  font-size: var(--t-label);
-}
-.screen-nav a:hover {
-  color: var(--ink);
-}
-.screen-nav a.active {
-  color: var(--ink);
-  font-weight: 600;
-  border-bottom-color: var(--ink);
-}
-
-/* 每次結算收合成一列，點開才看細節 */
-.settlement {
-  border-bottom: 1px solid var(--rule);
-}
-.settlement:last-child {
-  border-bottom: 0;
-}
-.settlement > summary {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-  gap: 4px 16px;
-  padding: 13px 0 13px 20px;
-  position: relative;
-  cursor: pointer;
-  list-style: none;
-}
-.settlement > summary::-webkit-details-marker {
-  display: none;
-}
-/* 自己畫展開箭頭，原生的樣式各家瀏覽器不一致 */
-.settlement > summary::before {
-  content: "";
-  position: absolute;
-  left: 3px;
-  top: 19px;
-  width: 6px;
-  height: 6px;
-  border-right: 1.5px solid var(--ink-faint);
-  border-bottom: 1.5px solid var(--ink-faint);
-  transform: rotate(-45deg);
-}
-.settlement[open] > summary::before {
-  transform: rotate(45deg);
-}
-.settlement > summary:hover::before {
-  border-color: var(--ink);
-}
-.settlement > summary .figure {
-  font-size: var(--t-body);
-  min-width: 92px;
-}
-.muted-figure {
-  color: var(--ink-faint);
-  font-size: var(--t-label) !important;
-}
-.settlement-body {
-  padding: 0 0 18px 20px;
-}
-.settlement-body h4 {
-  margin: 14px 0 2px;
-  font-size: var(--t-fine);
-  font-weight: 600;
   color: var(--ink-faint);
 }
-.settlement-body .row {
-  padding: 7px 0;
+
+/* 快到期與待付款：黃色只代表「有時間壓力」 */
+.block.reminders {
+  background: var(--marker-wash);
+  box-shadow: inset 4px 0 0 var(--marker);
 }
-.settlement-body .rows {
-  margin-bottom: 4px;
-}
-.settlement-body > .quiet {
-  margin-top: 14px;
-  padding-left: 0;
+.reminders .row {
+  border-bottom-color: rgb(232 177 12 / 28%);
 }
 
 /* ---------- 帳列 ---------- */
@@ -227,15 +250,17 @@ h3 {
   padding: 0;
 }
 .row {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: baseline;
   gap: 4px 16px;
-  padding: 11px 0;
+  padding: 13px 0;
   border-bottom: 1px solid var(--rule);
 }
 .row:last-child {
   border-bottom: 0;
+  padding-bottom: 0;
 }
 .row:first-child {
   padding-top: 0;
@@ -243,76 +268,129 @@ h3 {
 .row-main {
   min-width: 0;
 }
-/* 固定金額欄寬，否則每列的欄界會隨數字長短跑掉，右側動作也跟著歪 */
+/* 固定金額欄寬，各列的欄界才會對齊 */
 .row > .figure {
-  min-width: 92px;
+  min-width: 96px;
 }
 .row-title {
   overflow-wrap: anywhere;
 }
-/* 必須是 block：內層是 span，不設就會跟標題擠在同一行 */
 .row-meta {
   display: block;
+  margin-top: 2px;
   font-size: var(--t-fine);
   color: var(--ink-faint);
-  margin-top: 3px;
 }
-/* 說明文字與編輯／刪除同一行，避免每筆項目吃掉三行高度 */
+/* 說明文字與編輯／刪除同一行 */
 .row-sub {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 12px;
-  margin-top: 3px;
+  gap: 0 14px;
+  margin-top: 2px;
+}
+.row-sub .row-actions {
+  margin-left: auto;
 }
 .row-sub .row-meta {
   margin-top: 0;
 }
-/* 對齊上一行的標題（讓過 checkbox 的寬度） */
+.row-meta a {
+  white-space: nowrap;
+}
 .row-sub.indented {
-  padding-left: 22px;
+  padding-left: 27px;
+}
+.row-main > .quiet {
+  margin-top: 4px;
+  padding-left: 0;
 }
 .row-actions {
   display: flex;
-  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px 6px;
   flex-shrink: 0;
 }
 
-/* 結餘：本人的部位放大，其他人之間縮小 */
+/* 整列可點：標題是連結，::after 撐滿整列 */
+.row-link {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.row-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.row:has(.row-link):hover .row-link {
+  color: var(--plate);
+}
+.row:has(.row-link:focus-visible) {
+  outline: 2px solid var(--plate);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.row-link:focus-visible {
+  outline: 0;
+}
+
+/* 結餘：本人的部位放大 */
 .balance-row {
-  padding: 14px 0;
+  padding: 16px 0;
+  align-items: center;
 }
 .balance-row .figure {
   font-size: var(--t-figure);
-  font-weight: 500;
-  line-height: 1.1;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
 }
 .balance-verb {
-  color: var(--ink-soft);
   margin: 0 6px;
+  color: var(--ink-soft);
 }
 .balance-row .balance-verb {
-  margin-left: 0;
+  display: inline-block;
+  margin: 0 10px 0 0;
+  padding: 2px 9px 1px;
+  border-radius: 5px;
+  background: var(--plate-wash);
+  color: var(--plate);
+  font-size: var(--t-label);
+  font-weight: 700;
+}
+.balance-row.owe .balance-verb {
+  background: var(--seal-wash);
+  color: var(--seal);
 }
 .balance-name {
-  font-weight: 500;
+  font-size: var(--t-head);
+  font-weight: 700;
 }
 .subledger {
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px dashed var(--rule-strong);
+  margin-top: 22px;
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: var(--tile);
 }
 .subledger .block-title {
   margin-bottom: 8px;
+  font-size: var(--t-label);
+  color: var(--ink-soft);
+}
+.subledger .row {
+  border-bottom-color: var(--rule-strong);
 }
 .subledger .figure {
   font-size: var(--t-body);
 }
 
 .date-col {
+  margin-right: 10px;
   color: var(--ink-faint);
   font-variant-numeric: tabular-nums;
-  margin-right: 10px;
 }
 
 .settled .row-title,
@@ -320,11 +398,101 @@ h3 {
   color: var(--ink-faint);
 }
 
-
 .empty {
+  margin: 0;
+  font-size: var(--t-label);
+  color: var(--ink-faint);
+}
+.empty + .empty,
+.after {
+  margin-top: 12px;
+}
+
+/* ---------- 結算紀錄：每次結算收合成一列 ---------- */
+
+.settlement {
+  border-bottom: 1px solid var(--rule);
+}
+.settlement:last-child {
+  border-bottom: 0;
+}
+.settlement > summary {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 4px 16px;
+  padding: 14px 0 14px 24px;
+  list-style: none;
+  cursor: pointer;
+}
+.settlement:first-of-type > summary {
+  padding-top: 0;
+}
+.settlement > summary::-webkit-details-marker {
+  display: none;
+}
+.settlement > summary::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 21px;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--ink-faint);
+  border-bottom: 2px solid var(--ink-faint);
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+}
+.settlement:first-of-type > summary::before {
+  top: 7px;
+}
+.settlement[open] > summary::before {
+  transform: rotate(45deg);
+}
+.settlement > summary:hover::before {
+  border-color: var(--plate);
+}
+.settlement > summary:focus-visible {
+  outline: 2px solid var(--plate);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.settlement > summary .row-title {
+  font-weight: 700;
+}
+.settlement > summary .figure {
+  min-width: 96px;
+}
+.muted-figure {
   color: var(--ink-faint);
   font-size: var(--t-label);
-  margin: 0;
+  font-weight: 400;
+}
+.settlement-body {
+  margin: 0 0 20px 24px;
+  padding: 4px 18px 16px;
+  border-radius: 10px;
+  background: var(--tile);
+}
+.settlement-body h4 {
+  margin: 14px 0 6px;
+  font-size: var(--t-label);
+  color: var(--ink-soft);
+}
+.settlement-body .row {
+  padding: 9px 0;
+  border-bottom-color: var(--rule-strong);
+}
+.settlement-body .row:first-child {
+  padding-top: 0;
+}
+.settlement-body .rows {
+  margin-bottom: 4px;
+}
+.settlement-body > .quiet {
+  margin-top: 14px;
+  padding-left: 0;
 }
 
 /* ---------- 表單元件 ---------- */
@@ -335,26 +503,32 @@ h3 {
 }
 .field > span {
   display: block;
-  font-size: var(--t-label);
-  color: var(--ink-soft);
   margin-bottom: 5px;
+  font-size: var(--t-label);
+  font-weight: 500;
+  color: var(--ink-soft);
 }
 
 input,
 select {
   width: 100%;
-  padding: 9px 11px;
+  padding: 9px 12px 8px;
   border: 1px solid var(--rule-strong);
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--sheet);
   color: var(--ink);
   font: inherit;
 }
+input:hover,
+select:hover {
+  border-color: var(--ink-faint);
+}
 input[type="date"],
+input[type="datetime-local"],
 input[type="number"] {
   font-variant-numeric: tabular-nums;
 }
-/* 拿掉數字欄位的上下箭頭，金額欄位用鍵盤輸入就好 */
+/* 金額欄位用鍵盤輸入，拿掉上下箭頭 */
 input[type="number"] {
   appearance: textfield;
   -moz-appearance: textfield;
@@ -366,35 +540,41 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 input:focus-visible,
 select:focus-visible,
-button:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 1px;
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--plate);
+  outline-offset: 2px;
 }
 
 .check {
   display: flex;
   align-items: flex-start;
-  gap: 9px;
+  gap: 10px;
   cursor: pointer;
 }
 .check input {
-  width: auto;
-  margin: 4px 0 0;
+  width: 17px;
+  height: 17px;
+  margin: 3px 0 0;
   flex-shrink: 0;
-  accent-color: var(--ink);
+  accent-color: var(--plate);
 }
 
 button {
-  font: inherit;
-  cursor: pointer;
-  border-radius: 4px;
+  padding: 8px 16px 7px;
   border: 1px solid transparent;
-  padding: 8px 14px;
-  background: var(--ink);
-  color: var(--sheet);
+  border-radius: 8px;
+  background: var(--plate);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:hover:not(:disabled) {
+  background: var(--plate-deep);
 }
 button:disabled {
-  opacity: 0.4;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 button.ghost {
@@ -402,42 +582,53 @@ button.ghost {
   color: var(--ink);
   border-color: var(--rule-strong);
 }
+button.ghost:hover:not(:disabled) {
+  background: var(--tile);
+}
 /* .quiet 同時用在 button 與 react-router 的 Link 上 */
-.quiet {
+.quiet,
+button.quiet {
   display: inline-block;
-  background: none;
-  border: 0;
   padding: 2px 4px;
-  color: var(--ink-soft);
+  border: 0;
+  background: none;
+  color: var(--plate);
   font: inherit;
   font-size: var(--t-label);
+  font-weight: 500;
   cursor: pointer;
   text-decoration: underline;
+  text-decoration-color: rgb(28 78 142 / 30%);
   text-underline-offset: 3px;
-  text-decoration-color: var(--rule-strong);
 }
+button.quiet:hover:not(:disabled),
 .quiet:hover {
-  color: var(--ink);
+  background: none;
+  color: var(--plate-deep);
   text-decoration-color: currentColor;
 }
-.quiet.danger {
-  color: var(--debit);
+.quiet.danger,
+button.quiet.danger:hover:not(:disabled) {
+  color: var(--seal);
+  text-decoration-color: rgb(176 42 33 / 35%);
 }
 
 .actions {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 10px;
   align-items: center;
-  margin-top: 4px;
+  margin-top: 18px;
 }
 .inline-form {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  align-items: flex-start;
-  margin-top: 16px;
+  align-items: center;
+  margin-top: 18px;
 }
 .inline-form input {
-  flex: 1;
+  flex: 1 1 220px;
 }
 .inline-form button {
   flex-shrink: 0;
@@ -445,26 +636,31 @@ button.ghost {
 
 .notice {
   margin: 12px 0 0;
-  padding: 9px 12px;
-  border-left: 2px solid var(--debit);
-  background: #fbf5f4;
-  color: var(--debit);
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--seal-wash);
+  color: var(--seal);
   font-size: var(--t-label);
 }
 
-/* ---------- 新增／編輯項目 ---------- */
+/* ---------- 新增／編輯 ---------- */
 
 .entry-form {
-  border: 1px solid var(--rule-strong);
-  border-radius: 5px;
-  padding: 18px;
-  margin-bottom: 20px;
-  background: var(--paper);
+  margin-bottom: 22px;
+  padding: 20px 22px;
+  border-radius: 12px;
+  background: var(--tile);
 }
 .entry-form h3 {
-  font-size: var(--t-label);
-  color: var(--ink-soft);
-  margin-bottom: 14px;
+  margin-bottom: 16px;
+  font-size: var(--t-body);
+}
+.entry-form input,
+.entry-form select {
+  border-color: var(--rule-strong);
+}
+.entry-form .actions {
+  margin-top: 6px;
 }
 .grid-2 {
   display: grid;
@@ -472,81 +668,104 @@ button.ghost {
   gap: 0 14px;
 }
 fieldset {
-  border: 0;
-  border-top: 1px solid var(--rule);
   margin: 4px 0 14px;
-  padding: 12px 0 0;
+  padding: 14px 0 0;
+  border: 0;
+  border-top: 1px solid var(--rule-strong);
 }
 legend {
-  padding: 0;
+  padding: 0 8px 0 0;
   font-size: var(--t-label);
+  font-weight: 500;
   color: var(--ink-soft);
+}
+fieldset > .check + .check {
+  margin-top: 6px;
 }
 .split-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  padding: 5px 0;
+  min-height: 40px;
 }
 .split-amount {
-  width: 96px;
+  width: 104px;
   text-align: right;
-  font-family: var(--serif);
-  font-variant-numeric: tabular-nums;
+  font-weight: 600;
 }
 .split-status {
-  font-size: var(--t-label);
-  color: var(--ink-soft);
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 12px;
   margin-top: 10px;
+  font-size: var(--t-label);
+  color: var(--ink-soft);
 }
 .split-status.short {
-  color: var(--debit);
+  color: var(--seal);
 }
 
 /* ---------- 登入 ---------- */
 
 .entry-page {
-  max-width: 340px;
-  margin: 14vh auto;
-  padding: 0 16px;
+  max-width: 380px;
+  margin: 12vh auto;
+  padding: 0 20px;
 }
-.entry-page .wordmark {
-  font-size: var(--t-title);
-  display: block;
-  margin-bottom: 4px;
+.entry-page .plate {
+  margin-bottom: 18px;
+}
+.entry-page .plate-name {
+  font-size: 34px;
+  letter-spacing: 0.06em;
 }
 .tagline {
+  margin: 0 0 28px;
   color: var(--ink-soft);
-  font-size: var(--t-label);
-  margin: 0 0 26px;
+}
+.entry-form-card {
+  padding: 24px;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--sheet);
 }
 .entry-page button[type="submit"] {
   width: 100%;
-  margin-top: 4px;
+  margin-top: 6px;
+  padding-top: 10px;
+  padding-bottom: 9px;
 }
 .switch-mode {
-  margin-top: 16px;
+  margin-top: 18px;
   text-align: center;
 }
 
+/* ---------- 對話框與浮動通知 ---------- */
+
 .confirm-dialog {
   width: min(92vw, 420px);
-  border: 1px solid currentColor;
-  padding: 24px;
-  color: inherit;
+  padding: 26px 26px 22px;
+  border: 0;
+  border-radius: 14px;
+  color: var(--ink);
+  background: var(--sheet);
 }
-
 .confirm-dialog::backdrop {
-  background: rgb(0 0 0 / 32%);
+  background: rgb(20 30 45 / 40%);
 }
-
 .confirm-dialog h2 {
-  margin-top: 0;
+  margin-bottom: 10px;
+  font-size: 20px;
+}
+.confirm-dialog p {
+  margin: 0 0 8px;
+  color: var(--ink-soft);
+}
+.confirm-dialog .actions {
+  justify-content: flex-end;
+  margin-top: 22px;
 }
 
 .household-error {
@@ -564,33 +783,78 @@ legend {
   gap: 16px;
   width: max-content;
   max-width: min(420px, calc(100vw - 32px));
-  padding: 12px 16px;
-  border: 1px solid #d8dce1;
-  border-radius: 8px;
-  color: #17212e;
-  background: #fff;
-  box-shadow: 0 4px 16px rgb(23 33 46 / 14%);
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: var(--plate);
+  color: #fff;
+  box-shadow: 0 6px 20px rgb(20 40 70 / 22%);
+  animation: toast-in 0.25s ease-out;
+}
+.inbox-toast p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.inbox-toast a {
+  flex-shrink: 0;
+  color: #fff;
+  font-weight: 700;
+}
+@keyframes toast-in {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
 }
 
-.inbox-toast p { margin: 0; overflow-wrap: anywhere; }
-.inbox-toast a { flex-shrink: 0; }
+/* ---------- 共居：沒有任何人有空的垃圾車班標紅 ---------- */
+
+.row.uncovered {
+  margin: 0 -14px;
+  padding: 13px 14px;
+  border-radius: 8px;
+  border-bottom-color: transparent;
+  background: var(--seal-wash);
+}
+.uncovered-status {
+  color: var(--seal);
+  font-weight: 600;
+}
+
+/* ---------- 窄螢幕 ---------- */
 
 @media (max-width: 540px) {
+  .page {
+    padding: 16px 14px 64px;
+  }
+  .masthead {
+    margin-bottom: 20px;
+  }
   .grid-2 {
     grid-template-columns: 1fr;
   }
-  .block,
-  .sheet-head {
-    padding-left: 16px;
-    padding-right: 16px;
+  .block {
+    padding: 22px 18px;
   }
-  .balance-row .figure {
+  .entry-form {
+    padding: 18px 16px;
+  }
+  .plate {
+    padding: 16px 22px 14px;
+  }
+  .plate-name {
     font-size: 24px;
   }
-  .row > .figure {
-    min-width: 76px;
+  .screen-nav {
+    gap: 2px 18px;
   }
-  /* 窄螢幕不要讓說明文字繞著按鈕排，改成上下兩行 */
+  .balance-row .figure {
+    font-size: 26px;
+  }
+  .row > .figure,
+  .settlement > summary .figure {
+    min-width: 80px;
+  }
+  /* 說明文字與按鈕改成上下兩行 */
   .row-sub {
     flex-direction: column;
     align-items: flex-end;
@@ -599,29 +863,15 @@ legend {
   .row-sub .row-meta {
     align-self: stretch;
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
+  .settlement-body {
+    margin-left: 0;
   }
 }
 
-/* ---------- MS2 F8：沒有任何人有空的垃圾車班標紅 ---------- */
-.row.uncovered {
-  margin: 0 -12px;
-  padding-left: 12px;
-  padding-right: 12px;
-  border-left: 3px solid var(--debit);
-  background: #fbf5f4;
-}
-
-.uncovered-status {
-  color: var(--debit);
-  font-weight: 600;
-}
-
-/* ---------- 帳本最上方：快到期與待付款 ---------- */
-.reminders {
-  border-left: 3px solid var(--debit);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before {
+    transition: none !important;
+    animation: none !important;
+  }
 }

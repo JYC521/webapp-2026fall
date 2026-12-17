@@ -178,16 +178,16 @@ TEST_DATABASE_URL="$(grep '^TEST_DATABASE_URL=' .env.neon | cut -d= -f2-)" .venv
 | `backend/inbox_stream.py`      | PostgreSQL `LISTEN` → SSE，推送群組變更    |
 | `backend/group_access.py`      | 成員、管理員、啟用狀態的權限檢查           |
 | `backend/seed.py`              | 示範資料                                   |
-| `frontend/src/api.js`          | 呼叫後端的包裝                             |
-| `frontend/src/GroupLayout.jsx` | 群組五個分頁共用的外框，資料在這裡載一次   |
-| `frontend/src/useGroupInbox.js`| 訂閱 SSE，收到變更時重新載入               |
-| `frontend/src/Ledger.jsx`      | 帳本：快到期與待付款 + 結餘 + 未結項目     |
-| `frontend/src/History.jsx`     | 結算紀錄（含每次涵蓋的項目）               |
-| `frontend/src/Members.jsx`     | 成員管理、產生邀請連結                     |
-| `frontend/src/Household.jsx`   | 空檔、垃圾車時間、家務與輪值               |
-| `frontend/src/Notifications.jsx`| 站內通知列表                              |
-| `frontend/src/ConfirmDialog.jsx`| 刪除、移出等操作的確認對話框              |
-| `frontend/src/Join.jsx`        | 開啟邀請連結後加入群組                     |
+| `frontend/src/lib/api.js`          | 呼叫後端的包裝                             |
+| `frontend/src/components/GroupLayout.jsx` | 群組五個分頁共用的外框，資料在這裡載一次   |
+| `frontend/src/hooks/useGroupInbox.js`| 訂閱 SSE，收到變更時重新載入               |
+| `frontend/src/pages/Ledger.jsx`      | 帳本：快到期與待付款 + 結餘 + 未結項目     |
+| `frontend/src/pages/History.jsx`     | 結算紀錄（含每次涵蓋的項目）               |
+| `frontend/src/pages/Members.jsx`     | 成員管理、產生邀請連結                     |
+| `frontend/src/pages/Household.jsx`   | 空檔、垃圾車時間、家務與輪值               |
+| `frontend/src/pages/Notifications.jsx`| 站內通知列表                              |
+| `frontend/src/components/ConfirmDialog.jsx`| 刪除、移出等操作的確認對話框              |
+| `frontend/src/pages/Join.jsx`        | 開啟邀請連結後加入群組                     |
 
 ## 畫面
 

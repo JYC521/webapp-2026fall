@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { api } from "./api";
-import { money, taipeiStamp } from "./format";
+import { api } from "../lib/api";
+import { money, taipeiStamp } from "../lib/format";
 
 const today = () => taipeiStamp(new Date()).slice(0, 10);
 

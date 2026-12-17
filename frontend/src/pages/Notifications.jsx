@@ -1,7 +1,7 @@
 import { useOutletContext } from "react-router-dom";
-import { api } from "./api";
-import { taipeiStamp } from "./format";
-import LineBindingCard from "./LineBindingCard";
+import { api } from "../lib/api";
+import { taipeiStamp } from "../lib/format";
+import LineBindingCard from "../components/LineBindingCard";
 
 export default function Notifications() {
   const { groupId, inbox, inboxError, run } = useOutletContext();
@@ -23,7 +23,7 @@ export default function Notifications() {
               <li className="row" key={item.id}>
                 <div className="row-main">
                   <span className="row-title">{item.summary}</span>
-                  <span className="row-meta">{taipeiStamp(item.created_at)}{item.is_read ? " · 已讀" : ""}</span>
+                  <span className="row-meta">{taipeiStamp(item.created_at)}{item.is_read ? "，已讀" : ""}</span>
                 </div>
                 {!item.is_read && (
                   <button className="quiet" onClick={() => run(() =>

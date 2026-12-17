@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useOutletContext } from "react-router-dom";
-import ConfirmDialog from "./ConfirmDialog";
-import { api } from "./api";
-import { money, shortDate, settlementStamp } from "./format";
+import ConfirmDialog from "../components/ConfirmDialog";
+import { api } from "../lib/api";
+import { money, shortDate, settlementStamp } from "../lib/format";
 
 export default function History() {
   const { expenses, settlements, group, groupId, me, nameOf, run } = useOutletContext();

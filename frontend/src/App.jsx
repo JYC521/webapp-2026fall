@@ -1,15 +1,15 @@
 import { useState } from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import { clearAuth, currentUsername, getToken } from "./api";
-import Login from "./Login";
-import Groups from "./Groups";
-import GroupLayout from "./GroupLayout";
-import Ledger from "./Ledger";
-import History from "./History";
-import Members from "./Members";
-import Join from "./Join";
-import Household from "./Household";
-import Notifications from "./Notifications";
+import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom";
+import { clearAuth, currentUsername, getToken } from "./lib/api";
+import Login from "./pages/Login";
+import Groups from "./pages/Groups";
+import GroupLayout from "./components/GroupLayout";
+import Ledger from "./pages/Ledger";
+import History from "./pages/History";
+import Members from "./pages/Members";
+import Join from "./pages/Join";
+import Household from "./pages/Household";
+import Notifications from "./pages/Notifications";
 import "./index.css";
 
 export default function App() {
@@ -21,7 +21,7 @@ export default function App() {
     <BrowserRouter>
       <div className="page">
         <div className="masthead">
-          <span className="wordmark">HouseMate</span>
+          <Link className="wordmark" to="/">HouseMate</Link>
           <span className="whoami">
             {currentUsername()}
             <button

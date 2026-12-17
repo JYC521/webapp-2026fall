@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { api } from "./api";
-import { taipeiStamp } from "./format";
+import { api } from "../lib/api";
+import { taipeiStamp } from "../lib/format";
 
 export default function LineBindingCard() {
   const [status, setStatus] = useState(null);
@@ -109,7 +109,7 @@ export default function LineBindingCard() {
             綁定後可在 LINE 接收繳款到期、新結算與無人垃圾車班通知。
           </p>
 
-          <div className="inline-form" style={{ marginTop: 10 }}>
+          <div className="inline-form">
             {status.active_code ? (
               <input
                 readOnly
@@ -132,7 +132,7 @@ export default function LineBindingCard() {
           </div>
 
           {status.active_code && (
-            <p className="empty" style={{ marginTop: 8 }}>
+            <p className="empty after">
               請先加入 HouseMate LINE 官方帳號為好友，再把上方綁定碼傳送到聊天室即可完成綁定
               {status.active_code_expires_at
                 ? `（${taipeiStamp(status.active_code_expires_at)} 前有效）。`

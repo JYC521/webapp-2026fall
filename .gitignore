@@ -20,3 +20,6 @@ output/
 .env*
 !.env.example
 !.env.*.example
+
+# Superdesign temporary HTML
+.superdesign/tmp/

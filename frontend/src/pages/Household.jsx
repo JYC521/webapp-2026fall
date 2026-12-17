@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useOutletContext } from "react-router-dom";
-import { api } from "./api";
-import ConfirmDialog from "./ConfirmDialog";
-import { taipeiStamp } from "./format";
+import { api } from "../lib/api";
+import ConfirmDialog from "../components/ConfirmDialog";
+import { taipeiStamp } from "../lib/format";
 
 const toInput = (iso) => iso ? taipeiStamp(iso).replace(" ", "T") : "";
 const toISO = (local) => `${local}:00+08:00`;
@@ -125,7 +125,7 @@ function ChoreForm({ row, members, schedules, ...actions }) {
             <option value="">無</option>
             {schedules.map((schedule) => (
               <option key={schedule.id} value={schedule.id}>
-                {taipeiStamp(schedule.arrives_at)} · {schedule.location}
+                {taipeiStamp(schedule.arrives_at)}，{schedule.location}
               </option>
             ))}
           </select>
@@ -271,7 +271,7 @@ export default function Household() {
           <h2 className="block-title">空檔</h2>
           {active && <button onClick={() => edit("availabilities")}>新增空檔</button>}
         </div>
-        <p className="empty">所有時間皆為台北時間。</p>
+        <p className="block-lead">所有時間皆為台北時間。</p>
         {form("availabilities", AvailabilityForm)}
         {data.availabilities.length === 0 && <p className="empty">尚無成員登記空檔。</p>}
         <ul className="rows">
@@ -306,7 +306,7 @@ export default function Household() {
             const hasCandidates = row.available_member_ids.length > 0;
             // MS2 F8：沒有任何人有空的車班標紅，由室友協調換班。
             const uncovered = !assignment && !row.is_past && !hasCandidates;
-            let status = "待協調 · 目前無成員有空，請補登空檔、承接或協調換班";
+            let status = "待協調：目前無成員有空，請補登空檔、承接或協調換班";
             if (assignment?.completed_at) {
               status = `已完成：${nameOf(assignment.assigned_member_id)}`;
             } else if (pending) {
@@ -314,7 +314,7 @@ export default function Household() {
                 member.id === assignment.assigned_member_id && member.status === "active");
               status = assigneeActive ? `已安排：${nameOf(assignment.assigned_member_id)}` : "負責成員已停用或移出，請重新指派";
             } else if (row.is_past) {
-              status = "車班已過 · 未安排";
+              status = "車班已過，未安排";
             } else if (hasCandidates) {
               status = `可到場：${row.available_member_ids.map(nameOf).join("、")}`;
             }
@@ -365,10 +365,10 @@ export default function Household() {
               <li className="row" key={row.id}>
                 <div className="row-main">
                   <span className="row-title">{row.title}</span>
-                  <span className="row-meta">{taipeiStamp(row.scheduled_at)} · {nameOf(row.assigned_member_id)}</span>
+                  <span className="row-meta">{taipeiStamp(row.scheduled_at)}，{nameOf(row.assigned_member_id)} 負責</span>
                   <span className="row-meta">{row.completed_at ? `已完成 ${taipeiStamp(row.completed_at)}` : "待完成"}</span>
                   {row.rotation_member_ids && (
-                    <span className="row-meta">每週輪值 · {row.rotation_member_ids.map(nameOf).join(" → ")}</span>
+                    <span className="row-meta">每週輪值：{row.rotation_member_ids.map(nameOf).join(" → ")}</span>
                   )}
                 </div>
                 <RowActions onEdit={manage ? () => edit("chores", row) : null}

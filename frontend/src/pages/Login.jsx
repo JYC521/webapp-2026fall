@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { api, saveAuth } from "./api";
+import { api, saveAuth } from "../lib/api";
 
 export default function Login({ onDone }) {
   const [mode, setMode] = useState("login");
@@ -27,10 +27,13 @@ export default function Login({ onDone }) {
 
   return (
     <main className="entry-page">
-      <span className="wordmark">HouseMate</span>
-      <p className="tagline">記錄合租共同支出，隨時結算。</p>
+      <div className="plate">
+        <h1 className="plate-name">HouseMate</h1>
+        <p className="plate-roster">室友共居管家</p>
+      </div>
+      <p className="tagline">共同支出先記下來，之後挑幾筆一起算清。</p>
 
-      <form onSubmit={submit}>
+      <form onSubmit={submit} className="entry-form-card">
         <label className="field">
           <span>帳號</span>
           <input

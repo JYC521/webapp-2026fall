@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, readInboxEvents } from "./api";
+import { api, readInboxEvents } from "../lib/api";
 
 export function useGroupInbox(groupId, onInboxChange) {
   const [inbox, setInbox] = useState(null);

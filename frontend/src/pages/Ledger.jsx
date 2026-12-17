@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Link, useNavigate, useOutletContext } from "react-router-dom";
-import { api } from "./api";
-import { money, shortDate, taipeiDate } from "./format";
-import ExpenseForm from "./ExpenseForm";
-import ConfirmDialog from "./ConfirmDialog";
+import { api } from "../lib/api";
+import { money, shortDate, taipeiDate } from "../lib/format";
+import ExpenseForm from "../components/ExpenseForm";
+import ConfirmDialog from "../components/ConfirmDialog";
 
 function dueLabel(dueOn, today) {
   if (!dueOn) return "未設期限";
@@ -115,7 +115,7 @@ export default function Ledger() {
                 {myDebts.map((d, i) => {
                   const iOwe = d.from_member_id === me;
                   return (
-                    <li key={i} className="row balance-row">
+                    <li key={i} className={iOwe ? "row balance-row owe" : "row balance-row"}>
                       <div className="row-main">
                         <span className="balance-verb">{iOwe ? "應付" : "應收"}</span>
                         <span className="balance-name">
