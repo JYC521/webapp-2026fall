@@ -88,7 +88,7 @@ function summarize({ group, expenses, debts, settlements, schedules, chores, inb
     todos.push({
       ...where, key: `chore-${c.id}`, kind: "chore", tag: "家務",
       title: c.title, note: `${shortStamp(c.scheduled_at)}${at < now ? "，時間已過" : ""}，輪到你`,
-      urgent: at < now, sort: taipeiStamp(c.scheduled_at), to: `/g/${group.id}/household`,
+      urgent: at < now, sort: taipeiStamp(c.scheduled_at), to: `/g/${group.id}/household?date=${taipeiStamp(c.scheduled_at).slice(0, 10)}`,
     });
   }
   // 共居頁標紅的車班：還沒過、沒人承接、也沒有人登記空檔
@@ -102,7 +102,7 @@ function summarize({ group, expenses, debts, settlements, schedules, chores, inb
     todos.push({
       ...where, key: `truck-${s.id}`, kind: "truck", tag: "垃圾車",
       title: `${s.location}的垃圾車沒人有空`, note: `${shortStamp(s.arrives_at)}，補登空檔或承接`,
-      urgent: true, sort: taipeiStamp(s.arrives_at), to: `/g/${group.id}/household`,
+      urgent: true, sort: taipeiStamp(s.arrives_at), to: `/g/${group.id}/household?date=${taipeiStamp(s.arrives_at).slice(0, 10)}`,
     });
   }
 

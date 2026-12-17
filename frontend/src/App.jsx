@@ -15,6 +15,7 @@ import "./styles/dashboard.css";
 import "./styles/login.css";
 import "./styles/receipts.css";
 import "./styles/ledger.css";
+import "./styles/motion.css";
 import Icon from "./components/ui/Icon";
 import NamePlate from "./components/ui/NamePlate";
 

@@ -191,3 +191,43 @@
 .memo:nth-child(even)::before {
   transform: rotate(3deg);
 }
+
+.empty-state {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 12px 0;
+  text-align: center;
+  color: var(--plate-deep);
+}
+.empty-state .empty {
+  color: var(--ink-soft);
+  max-width: 30em;
+  text-wrap: balance;
+}
+.skeleton {
+  display: grid;
+  gap: 16px;
+  margin: 10px 0;
+}
+.skeleton-row {
+  display: block;
+  height: 48px;
+  background: #223d5a18;
+  mask:
+    linear-gradient(black 0 0) left 4px / 52% 15px no-repeat,
+    linear-gradient(black 0 0) right 4px / 18% 15px no-repeat,
+    linear-gradient(black 0 0) left 31px / 74% 11px no-repeat;
+}
+.skeleton-row:nth-child(odd) {
+  width: 90%;
+}
+@media (max-width: 540px) {
+  .empty-state svg {
+    width: 92px;
+    height: 62px;
+  }
+  .empty-state {
+    padding: 6px 0;
+  }
+}

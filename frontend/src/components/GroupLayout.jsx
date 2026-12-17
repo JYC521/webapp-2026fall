@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, NavLink, Outlet, useParams } from "react-router-dom";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Link, NavLink, Outlet, useLocation, useParams } from "react-router-dom";
 import { api } from "../lib/api";
 import { useGroupInbox } from "../hooks/useGroupInbox";
+import Skeleton from "./ui/Skeleton";
+import Icon from "./ui/Icon";
 import NamePlate from "./ui/NamePlate";
 import { AvatarGroup } from "./ui/Avatar";
 
@@ -9,6 +11,47 @@ import { AvatarGroup } from "./ui/Avatar";
 export default function GroupLayout() {
   const { groupId } = useParams();
   return <GroupView key={groupId} groupId={groupId} />;
+}
+
+function GroupNav({ groupId, inbox }) {
+  const nav = useRef(null);
+  const { pathname } = useLocation();
+
+  // 連結寬度會隨字型、未讀數和螢幕寬度改變。
+  useLayoutEffect(() => {
+    const element = nav.current;
+    const active = element.querySelector('a[aria-current="page"]');
+    if (!active) return;
+    function align() {
+      element.style.setProperty("--tab-x", `${active.offsetLeft}px`);
+      element.style.setProperty("--tab-y", `${active.offsetTop + active.offsetHeight - 3}px`);
+      element.style.setProperty("--tab-width", `${active.offsetWidth}px`);
+    }
+    align();
+    const observer = new ResizeObserver(align);
+    observer.observe(element);
+    for (const link of element.children) observer.observe(link);
+    return () => observer.disconnect();
+  }, [pathname]);
+
+  return (
+    <nav ref={nav} className="screen-nav" aria-label="群組畫面">
+      <NavLink to={`/g/${groupId}`} end>
+        帳本
+      </NavLink>
+      <NavLink to={`/g/${groupId}/history`}>結算紀錄</NavLink>
+      <NavLink to={`/g/${groupId}/members`}>成員</NavLink>
+      <NavLink to={`/g/${groupId}/household`}>共居</NavLink>
+      <NavLink to={`/g/${groupId}/notifications`}>
+        通知
+        {inbox?.unread_count > 0 && (
+          <span className="count" aria-label={`${inbox.unread_count} 則未讀`}>
+            {inbox.unread_count}
+          </span>
+        )}
+      </NavLink>
+    </nav>
+  );
 }
 
 function GroupView({ groupId }) {
@@ -92,7 +135,7 @@ function GroupView({ groupId }) {
 
         <main className="sheet">
           <div className="block">
-            {error ? <p className="notice">{error}</p> : <p className="empty">載入中</p>}
+            {error ? <p className="notice">{error}</p> : <Skeleton label="載入群組中" rows={4} />}
           </div>
         </main>
       </>
@@ -121,22 +164,7 @@ function GroupView({ groupId }) {
         </div>
       </header>
 
-      <nav className="screen-nav" aria-label="群組畫面">
-        <NavLink to={`/g/${groupId}`} end>
-          帳本
-        </NavLink>
-        <NavLink to={`/g/${groupId}/history`}>結算紀錄</NavLink>
-        <NavLink to={`/g/${groupId}/members`}>成員</NavLink>
-        <NavLink to={`/g/${groupId}/household`}>共居</NavLink>
-        <NavLink to={`/g/${groupId}/notifications`}>
-          通知
-          {inbox?.unread_count > 0 && (
-            <span className="count" aria-label={`${inbox.unread_count} 則未讀`}>
-              {inbox.unread_count}
-            </span>
-          )}
-        </NavLink>
-      </nav>
+      <GroupNav groupId={groupId} inbox={inbox} />
 
       <main className="sheet">
         <Outlet context={{ ...data, inbox, inboxError, groupId, me: group.my_member_id, nameOf, run, reload }} />
@@ -149,6 +177,7 @@ function GroupView({ groupId }) {
       </main>
       {toast && (
         <aside className="inbox-toast">
+          <Icon name="bell" size={22} />
           <p role="status">{toast}</p>
           <Link to={`/g/${groupId}/notifications`}>查看通知</Link>
         </aside>

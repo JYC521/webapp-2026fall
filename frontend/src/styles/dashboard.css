@@ -126,24 +126,6 @@
 .row-meta.urgent {
   color: var(--seal);
 }
-.clear-board {
-  text-align: center;
-  padding: 10px 0 18px;
-}
-.clear-board svg {
-  display: block;
-  margin: 0 auto 10px;
-  border-radius: 50%;
-  padding: 9px;
-  width: 48px;
-  height: 48px;
-  color: #20624b;
-  background: #d5eddf;
-}
-.clear-board .empty {
-  margin-top: 4px;
-  color: var(--ink-soft);
-}
 .group-facts {
   grid-column: 1 / -1;
   overflow-wrap: anywhere;

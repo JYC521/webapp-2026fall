@@ -1,3 +1,5 @@
+import EmptyState from "../components/ui/EmptyState";
+import Skeleton from "../components/ui/Skeleton";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api, currentUsername } from "../lib/api";
@@ -56,16 +58,14 @@ function Todos({ board, multiGroup }) {
         )}
       </div>
       {!board.ready ? (
-        <p className="empty">載入中</p>
+        <Skeleton />
       ) : board.todos.length === 0 ? (
         board.failed ? (
           <p className="empty">部分群組無法載入，目前沒有可顯示的待辦。</p>
         ) : (
-          <div className="clear-board">
-            <Icon name="check" size={30} />
-            <strong>目前沒有待辦！</strong>
-            <p className="empty">付款提醒、到期項目和家務會出現在這裡。</p>
-          </div>
+          <EmptyState art="livingRoom" title="目前沒有待辦！">
+            付款提醒、到期項目和家務會出現在這裡。
+          </EmptyState>
         )
       ) : (
         <ul className="rows">
@@ -188,9 +188,11 @@ export default function Groups() {
             {loadError ? (
               <p className="notice" role="alert">{loadError}</p>
             ) : groups === null ? (
-              <p className="empty">載入中</p>
+              <Skeleton />
             ) : groups.length === 0 ? (
-              <p className="empty">尚未加入任何群組。建立一個開始記帳，或請室友傳邀請連結給你。</p>
+              <EmptyState art="keys" title="尚未加入任何群組。">
+                在下方建立群組，或請室友傳邀請連結給你。
+              </EmptyState>
             ) : (
               <ul className="rows">
                 {groups.map((g) => (

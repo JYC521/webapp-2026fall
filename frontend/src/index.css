@@ -123,6 +123,7 @@ a {
 
 /* 分頁：門牌藍粗底線標示目前畫面 */
 .screen-nav {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 4px 26px;
@@ -145,7 +146,17 @@ a {
 .screen-nav a.active {
   color: var(--plate);
   font-weight: 700;
-  border-bottom-color: var(--plate);
+}
+.screen-nav::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--tab-width, 0);
+  height: 3px;
+  background: var(--plate);
+  transform: translate(var(--tab-x, 0), var(--tab-y, 0));
+  transition: transform 200ms ease, width 200ms ease;
 }
 .count {
   min-width: 20px;
@@ -742,6 +753,20 @@ fieldset > .check + .check {
 /* ---------- 窄螢幕 ---------- */
 
 @media (max-width: 540px) {
+  input:not([type="checkbox"]),
+  select {
+    font-size: 16px;
+  }
+  .row-actions .quiet,
+  .switch-mode .quiet,
+  .expense-toolbar .quiet {
+    min-height: 36px;
+  }
+  .inbox-toast {
+    gap: 10px;
+    padding: 12px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
   .page {
     padding: 16px 14px 64px;
   }

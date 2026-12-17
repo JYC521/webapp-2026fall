@@ -1,4 +1,5 @@
 const paths = {
+  bell: "M4 17h16l-2-4V9a6 6 0 0 0-12 0v4ZM10 20q2 3 4 0M12 3V1",
   logout: "M10 3H4v18h6M9 12h12m-5-5 5 5-5 5",
   pay: "M5 19 19 5M6 5h13v13",
   get: "M19 5 5 19M5 6v13h13",

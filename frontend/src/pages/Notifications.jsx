@@ -1,3 +1,5 @@
+import EmptyState from "../components/ui/EmptyState";
+import Skeleton from "../components/ui/Skeleton";
 import { useOutletContext } from "react-router-dom";
 import { api } from "../lib/api";
 import { taipeiStamp } from "../lib/format";
@@ -15,8 +17,8 @@ export default function Notifications() {
           {inbox && <span className="block-note">{inbox.unread_count} 則未讀</span>}
         </div>
         {inboxError && <p className="notice">{inboxError}</p>}
-        {!inbox && !inboxError && <p className="empty">載入中</p>}
-        {inbox?.items.length === 0 && <p className="empty">目前沒有通知。</p>}
+        {!inbox && !inboxError && <Skeleton label="載入通知中" />}
+        {!inboxError && inbox?.items.length === 0 && <EmptyState art="mailbox" title="目前沒有通知。" />}
         {inbox?.items.length > 0 && (
           <ul className="rows">
             {inbox.items.map((item) => (

@@ -1,10 +1,16 @@
+import { useEffect, useRef } from "react";
 import { money, shortDate } from "../lib/format";
 import Avatar from "./ui/Avatar";
 
-export default function ExpenseRow({ expense, payer, me, selected, onToggle, onEdit, onDelete }) {
+export default function ExpenseRow({ expense, justAdded, payer, me, selected, onToggle, onEdit, onDelete }) {
   const { spent_on, description, shares, due_on, amount } = expense;
+  const row = useRef(null);
+  useEffect(() => {
+    if (justAdded) row.current?.scrollIntoView({ block: "nearest" });
+  }, [justAdded]);
+
   return (
-    <li className={selected ? "expense-row selected" : "expense-row"}>
+    <li ref={row} className={`expense-row${selected ? " selected" : ""}${justAdded ? " just-added" : ""}`}>
       <label className="check expense-check">
         <input type="checkbox" checked={selected} onChange={onToggle} />
         <time dateTime={spent_on} className="date-col">{shortDate(spent_on)}</time>

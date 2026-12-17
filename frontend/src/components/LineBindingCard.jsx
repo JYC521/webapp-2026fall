@@ -1,3 +1,4 @@
+import Skeleton from "./ui/Skeleton";
 import Icon from "./ui/Icon";
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";
@@ -89,7 +90,7 @@ export default function LineBindingCard() {
         )}
       </div>
 
-      {!status && !error && <p className="empty">載入 LINE 綁定狀態中</p>}
+      {!status && !error && <Skeleton label="載入 LINE 綁定狀態中" rows={1} />}
 
       {status?.bound ? (
         <div className="row">

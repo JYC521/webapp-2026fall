@@ -62,11 +62,11 @@ export default function ExpenseForm({ groupId, members, myMemberId, editing, onS
         : { participant_member_ids: participants }),
     };
     try {
-      await api(
+      const saved = await api(
         editing ? `/groups/${groupId}/expenses/${editing.id}` : `/groups/${groupId}/expenses`,
         { method: editing ? "PUT" : "POST", body }
       );
-      onSaved();
+      onSaved(saved);
     } catch (err) {
       setError(err.message);
     } finally {

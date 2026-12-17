@@ -1,3 +1,4 @@
+import EmptyState from "../components/ui/EmptyState";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useOutletContext } from "react-router-dom";
 import { api } from "../lib/api";
@@ -69,6 +70,7 @@ export default function Ledger() {
   const navigate = useNavigate();
   const [selected, setSelected] = useState([]);
   const [editing, setEditing] = useState(null);
+  const [addedId, setAddedId] = useState(null);
   const [adding, setAdding] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(null);
@@ -184,7 +186,8 @@ export default function Ledger() {
             members={group.members}
             myMemberId={me}
             editing={editing}
-            onSaved={() => {
+            onSaved={(saved) => {
+              if (!editing) setAddedId(saved.id);
               closeForm();
               reload();
             }}
@@ -193,7 +196,11 @@ export default function Ledger() {
         )}
 
         {unsettled.length === 0 ? (
-          <p className="empty">沒有未結項目。新增一筆共同支出開始記錄。</p>
+          !adding && (
+            <EmptyState art="wallet" title="沒有未結項目。">
+              點選「新增項目」記錄共同支出。
+            </EmptyState>
+          )
         ) : (
           <>
             <div className="expense-toolbar">
@@ -207,6 +214,7 @@ export default function Ledger() {
                 <ExpenseRow
                   key={e.id}
                   expense={e}
+                  justAdded={e.id === addedId}
                   payer={members.get(e.payer_member_id) ?? {
                     id: e.payer_member_id, username: nameOf(e.payer_member_id),
                   }}

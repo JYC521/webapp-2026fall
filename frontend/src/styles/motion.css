@@ -1,0 +1,53 @@
+.inbox-toast svg {
+  flex: none;
+  transform-origin: 50% 10%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-row {
+    animation: breathe 1.5s ease-in-out infinite alternate;
+  }
+  .confirm-dialog[open] {
+    animation: paper-in var(--duration-normal) ease-out;
+  }
+  .settlement[open] .settlement-body {
+    animation: paper-in 200ms ease-out;
+  }
+  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+    .settlement::details-content {
+      interpolate-size: allow-keywords;
+      height: 0;
+      overflow: clip;
+      transition: height 200ms ease, content-visibility 200ms allow-discrete;
+    }
+    .settlement[open]::details-content {
+      height: auto;
+    }
+  }
+  .expense-row.just-added {
+    animation: paper-in 300ms ease-out, highlight-entry 1.2s ease-out;
+  }
+  .event-state.done svg {
+    animation: check-in 300ms ease-out;
+  }
+  .inbox-toast svg {
+    animation: ring 600ms ease-in-out;
+  }
+}
+@keyframes breathe {
+  from { opacity: .45; }
+  to { opacity: 1; }
+}
+@keyframes paper-in {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+@keyframes highlight-entry {
+  from { background-color: #ffeda8; }
+}
+@keyframes check-in {
+  from { transform: scale(.4); opacity: 0; }
+  70% { transform: scale(1.25); }
+}
+@keyframes ring {
+  20%, 60% { transform: rotate(16deg); }
+  40%, 80% { transform: rotate(-14deg); }
+}

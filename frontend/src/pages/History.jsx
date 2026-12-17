@@ -1,3 +1,4 @@
+import EmptyState from "../components/ui/EmptyState";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useOutletContext } from "react-router-dom";
 import ConfirmDialog from "../components/ConfirmDialog";
@@ -30,7 +31,7 @@ export default function History() {
       </div>
 
       {settlements.length === 0 ? (
-        <p className="empty">尚無結算紀錄。在帳本勾選項目即可結算。</p>
+        <EmptyState art="receipt" title="尚無結算紀錄。">在帳本勾選項目即可結算。</EmptyState>
       ) : (
         settlements.map((s) => {
           const covered = expenses.filter((e) => e.settlement_id === s.id);

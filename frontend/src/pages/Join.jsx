@@ -1,3 +1,4 @@
+import Skeleton from "../components/ui/Skeleton";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../lib/api";
@@ -20,7 +21,7 @@ export default function Join() {
   return (
     <main className="sheet">
       <div className="block">
-        {error ? <p className="notice">{error}</p> : <p className="empty">加入群組中</p>}
+        {error ? <p className="notice">{error}</p> : <Skeleton label="加入群組中" rows={1} />}
       </div>
     </main>
   );
