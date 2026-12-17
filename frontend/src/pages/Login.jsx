@@ -1,5 +1,14 @@
 import { useState } from "react";
 import { api, saveAuth } from "../lib/api";
+import Typewriter from "../components/Typewriter";
+
+// 每句在逗號後換行，固定兩行，換句時版面才不會跳動；每行不超過 10 字
+const PHRASES = [
+  "共同支出先記下來，\n之後挑幾筆一起算清。",
+  "這個月的電費，\n三個人平均分攤。",
+  "週四晚上的垃圾車，\n今天輪到誰？",
+  "衛生紙是誰先墊的，\n帳上都記得。",
+];
 
 export default function Login({ onDone }) {
   const [mode, setMode] = useState("login");
@@ -27,52 +36,64 @@ export default function Login({ onDone }) {
 
   return (
     <main className="entry-page">
-      <div className="plate">
-        <h1 className="plate-name">HouseMate</h1>
-        <p className="plate-roster">室友共居管家</p>
-      </div>
-      <p className="tagline">共同支出先記下來，之後挑幾筆一起算清。</p>
+      <div className="entry-card">
+        <section className="entry-hero">
+          <div>
+            <h1 className="entry-hero-name">HouseMate</h1>
+            <p className="entry-hero-sub">室友共居管家</p>
+          </div>
+          <Typewriter className="tagline" phrases={PHRASES} />
+          <p className="entry-hero-foot">記帳、結算、垃圾車輪值，同一戶一起管。</p>
+        </section>
 
-      <form onSubmit={submit} className="entry-form-card">
-        <label className="field">
-          <span>帳號</span>
-          <input
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            autoComplete="username"
-            required
-            minLength={2}
-          />
-        </label>
-        <label className="field">
-          <span>密碼</span>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete={isRegister ? "new-password" : "current-password"}
-            required
-            minLength={6}
-          />
-        </label>
+        <div className="entry-side">
+          <form onSubmit={submit} className="entry-form-card">
+            <h2>{isRegister ? "建立帳號" : "登入"}</h2>
+            <p className="entry-lead">
+              {isRegister ? "設定帳號和密碼，之後用邀請連結加入室友的群組。" : "用你的 HouseMate 帳號登入。"}
+            </p>
+            <label className="field">
+              <span>帳號</span>
+              <input
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                autoComplete="username"
+                required
+                minLength={2}
+              />
+            </label>
+            <label className="field">
+              <span>密碼</span>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete={isRegister ? "new-password" : "current-password"}
+                required
+                minLength={6}
+              />
+            </label>
 
-        {error && <p className="notice">{error}</p>}
+            {error && <p className="notice">{error}</p>}
 
-        <button type="submit" disabled={busy}>
-          {isRegister ? "建立帳號" : "登入"}
-        </button>
-      </form>
+            <button type="submit" disabled={busy}>
+              {isRegister ? "建立帳號" : "登入"}
+            </button>
 
-      <div className="switch-mode">
-        <button
-          className="quiet"
-          onClick={() => {
-            setMode(isRegister ? "login" : "register");
-            setError("");
-          }}
-        >
-          {isRegister ? "已有帳號，改為登入" : "還沒有帳號？建立一個"}
-        </button>
+            <div className="switch-mode">
+              <button
+                type="button"
+                className="quiet"
+                onClick={() => {
+                  setMode(isRegister ? "login" : "register");
+                  setError("");
+                }}
+              >
+                {isRegister ? "已有帳號，改為登入" : "還沒有帳號？建立一個"}
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     </main>
   );
