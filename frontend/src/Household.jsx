@@ -292,7 +292,7 @@ export default function Household() {
       <section className="block">
         <div className="block-head">
           <h2 className="block-title">垃圾車時間</h2>
-          {group.i_am_admin && <button onClick={() => edit("garbage-schedules")}>新增垃圾車時間</button>}
+          <button onClick={() => edit("garbage-schedules")}>新增垃圾車時間</button>
         </div>
         {form("garbage-schedules", GarbageForm)}
         {schedules.length === 0 && <p className="empty">尚無垃圾車時間。</p>}
@@ -326,8 +326,9 @@ export default function Household() {
                   <span className="row-meta">{taipeiStamp(row.arrives_at)}</span>
                   <span className={uncovered ? "row-meta uncovered-status" : "row-meta"}>{status}</span>
                 </div>
-                <RowActions onEdit={group.i_am_admin ? () => edit("garbage-schedules", row) : null}
-                  onDelete={group.i_am_admin && !pending ? () => remove("garbage-schedules", row) : null}>
+                <RowActions
+                  onEdit={() => edit("garbage-schedules", row)}
+                  onDelete={!pending ? () => remove("garbage-schedules", row) : null}>
                   {canArrange && hasCandidates && <button className="quiet" onClick={() => edit("chores", {
                     title: "倒垃圾", scheduled_at: row.arrives_at, garbage_schedule_id: row.id,
                     assigned_member_id: row.available_member_ids[0],
