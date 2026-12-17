@@ -79,11 +79,17 @@ function GroupView({ groupId }) {
 
   if (!data || String(data.group.id) !== groupId) {
     return (
-      <main className="sheet">
-        <div className="block">
-          {error ? <p className="notice">{error}</p> : <p className="empty">載入中</p>}
-        </div>
-      </main>
+      <>
+        <Link className="quiet" to="/">
+          返回群組列表
+        </Link>
+        
+        <main className="sheet">
+          <div className="block">
+            {error ? <p className="notice">{error}</p> : <p className="empty">載入中</p>}
+          </div>
+        </main>
+      </>
     );
   }
 
