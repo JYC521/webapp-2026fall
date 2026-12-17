@@ -22,4 +22,4 @@ output/
 !.env.*.example
 
 # Superdesign temporary HTML
-.superdesign/tmp/
+.superdesign/
