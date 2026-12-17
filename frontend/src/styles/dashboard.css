@@ -1,0 +1,295 @@
+/* ---------- 群組列表：總覽、待辦、群組近況 ---------- */
+
+/* 這頁內容較多，欄寬放寬，桌面版分兩欄 */
+.page:has(.dashboard) {
+  max-width: 1040px;
+}
+/* 首頁的三塊底板與紙膠帶便條共用同一套紙張材質。 */
+.overview,
+.bulletin,
+.group-sidebar {
+  background: var(--board-paper);
+}
+.overview {
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 32px;
+  margin-bottom: 20px;
+  padding: 22px clamp(16px, 3vw, 28px);
+  border-radius: var(--radius-md);
+}
+.overview-intro {
+  flex: 1 1 250px;
+  overflow-wrap: anywhere;
+}
+.overview-hello {
+  font-size: clamp(22px, 3vw, 28px);
+  color: var(--plate-deep);
+}
+.overview-note {
+  margin: 6px 0 0;
+  color: var(--ink-soft);
+  font-size: var(--t-label);
+}
+.overview-figures {
+  display: flex;
+  flex: 1.4 1 400px;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 10px;
+}
+.overview-figure {
+  flex: 1 1 auto;
+  padding: 12px clamp(12px, 2vw, 20px);
+  color: var(--plate-deep);
+}
+.overview-figure:first-child {
+  color: var(--seal);
+  --note: #ffebe4;
+  --tape: #e9aa98;
+}
+.overview-label,
+.bulletin .block-title,
+.line-card .block-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.overview-label {
+  font-weight: 600;
+  font-size: var(--t-label);
+}
+.overview-figure .figure {
+  display: block;
+  font-size: clamp(25px, 4vw, 38px);
+  line-height: 1.15;
+  margin-top: 4px;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.dash-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+/* 每張便條保留整列連結，緊急狀態優先於類別。 */
+.bulletin .block-head {
+  margin-bottom: 22px;
+}
+.bulletin .rows {
+  display: grid;
+  gap: 18px;
+}
+.bulletin .row.todo-row {
+  --accent: var(--plate);
+  border: 0;
+  padding: 18px 14px 13px;
+  align-items: start;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  transition: box-shadow var(--duration-fast);
+}
+.bulletin .todo-row:hover {
+  box-shadow: 0 4px 10px #4a39222e;
+}
+.bulletin .todo-row.urgent {
+  --note: #ffebe4;
+  --tape: #e9aa98;
+  --accent: var(--seal);
+}
+.bulletin .todo-row.upcoming {
+  --note: #fff3c6;
+  --tape: #efcf76;
+  --accent: #735200;
+}
+.bulletin .todo-row .figure {
+  min-width: 0;
+}
+.todo-tag {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--t-label);
+  font-weight: 700;
+  color: var(--accent);
+}
+.todo-row .row-meta {
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+.row-meta.urgent {
+  color: var(--seal);
+}
+.clear-board {
+  text-align: center;
+  padding: 10px 0 18px;
+}
+.clear-board svg {
+  display: block;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  padding: 9px;
+  width: 48px;
+  height: 48px;
+  color: #20624b;
+  background: #d5eddf;
+}
+.clear-board .empty {
+  margin-top: 4px;
+  color: var(--ink-soft);
+}
+.group-facts {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+}
+.group-facts svg {
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.settled-label,
+.line-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: var(--t-fine);
+  padding: 2px 8px;
+  border-radius: 20px;
+  white-space: nowrap;
+  color: var(--ink-soft);
+  background: var(--tile);
+}
+.settled-label,
+.line-status.bound {
+  color: #20624b;
+  background: #def5e6;
+}
+.line-card .block-title svg {
+  color: #008642;
+}
+.line-card button:not(.quiet) {
+  background: #00783d;
+}
+.line-card button:not(.quiet):hover:not(:disabled) {
+  background: #005c30;
+}
+
+/* 群組近況 */
+.group-sidebar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  padding: 26px 20px 20px;
+}
+.group-sidebar > .memo {
+  padding: 18px 16px 16px;
+}
+.my-groups {
+  --note: #fff3c6;
+  --tape: #efcf76;
+}
+.my-groups .row {
+  border-color: #decf9e;
+}
+.group-sidebar :is(.empty, .row-meta, .block-note, .group-net-label) {
+  color: var(--ink-soft);
+}
+.line-note {
+  --note: #e3f4e9;
+  --tape: #95cdb0;
+}
+.line-note .line-card {
+  padding: 0;
+}
+.line-note .line-status {
+  background: #ffffffb3;
+}
+.new-group {
+  container-type: inline-size;
+}
+.new-group .block-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--plate-deep);
+}
+.new-group .block-title span {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--plate);
+  color: white;
+}
+.new-group .inline-form {
+  margin-top: 12px;
+}
+.new-group .inline-form input {
+  min-width: 0;
+  flex-basis: 200px;
+}
+@container (max-width: 340px) {
+  .new-group button {
+    width: 100%;
+  }
+}
+.group-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.group-name .row-link {
+  min-width: 0;
+}
+.group-name .count {
+  flex: none;
+}
+.group-net {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+.group-net-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.group-net-label {
+  font-size: var(--t-fine);
+  color: var(--ink-faint);
+}
+.group-net .figure {
+  font-size: var(--t-head);
+}
+
+@media (max-width: 860px) {
+  .dash-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 540px) {
+  .group-sidebar {
+    padding: 22px 12px 14px;
+  }
+  .group-sidebar > .memo {
+    padding-inline: 12px;
+  }
+  .bulletin .row.todo-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .todo-row .row-main {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .todo-row .figure {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}

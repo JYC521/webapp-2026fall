@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { api, saveAuth } from "../lib/api";
+import Apartment from "../components/Apartment";
 import Typewriter from "../components/Typewriter";
+import NamePlate from "../components/ui/NamePlate";
 
 // 每句在逗號後換行，固定兩行，換句時版面才不會跳動；每行不超過 10 字
 const PHRASES = [
@@ -37,18 +39,19 @@ export default function Login({ onDone }) {
   return (
     <main className="entry-page">
       <div className="entry-card">
-        <section className="entry-hero">
+        <NamePlate as="section" className="entry-hero">
           <div>
             <h1 className="entry-hero-name">HouseMate</h1>
             <p className="entry-hero-sub">室友共居管家</p>
           </div>
           <Typewriter className="tagline" phrases={PHRASES} />
+          <Apartment />
           <p className="entry-hero-foot">記帳、結算、垃圾車輪值，同一戶一起管。</p>
-        </section>
+        </NamePlate>
 
         <div className="entry-side">
-          <form onSubmit={submit} className="entry-form-card">
-            <h2>{isRegister ? "建立帳號" : "登入"}</h2>
+          <form onSubmit={submit} className="entry-form-card memo" data-mode={mode}>
+            <h2>{isRegister ? "建立帳號" : "歡迎回家！"}</h2>
             <p className="entry-lead">
               {isRegister ? "設定帳號和密碼，之後用邀請連結加入室友的群組。" : "用你的 HouseMate 帳號登入。"}
             </p>

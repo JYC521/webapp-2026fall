@@ -1,0 +1,193 @@
+/* 每 5 秒一道光掃過門牌，像琺瑯門牌的反光；其餘時間靜止 */
+.plate-small::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgb(255 255 255 / 45%) 50%,
+    transparent 60%
+  );
+  background-size: 250% 100%;
+  background-position: 150% 0;
+  pointer-events: none;
+  animation: plate-shine 5s ease-in-out 1s infinite;
+}
+@keyframes plate-shine {
+  0% {
+    background-position: 150% 0;
+  }
+  22%,
+  100% {
+    background-position: -50% 0;
+  }
+}
+/* 滑鼠移上去：左右晃幾下再停住 */
+.brand-link:hover .plate-small,
+.brand-link:focus-visible .plate-small {
+  animation: plate-swing 0.7s ease-in-out;
+}
+@keyframes plate-swing {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20% {
+    transform: rotate(-6deg);
+  }
+  40% {
+    transform: rotate(5deg);
+  }
+  60% {
+    transform: rotate(-3deg);
+  }
+  80% {
+    transform: rotate(1.5deg);
+  }
+}
+
+/* 琺瑯門牌。內框和螺絲不佔文字寬度。 */
+.plate {
+  --frame: 6px;
+  --bolt-inset: 13px;
+  --bolt-size: 7px;
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+  max-width: 100%;
+  padding: 18px 32px 16px;
+  border-radius: 12px;
+  color: white;
+  background: linear-gradient(165deg, #3369a6, var(--plate) 46%, var(--plate-deep));
+  box-shadow: inset 0 1px 1px #ffffff50, inset 0 -2px 2px #0002, var(--shadow-sm);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  overflow-wrap: anywhere;
+}
+.plate::before {
+  content: "";
+  position: absolute;
+  inset: var(--frame);
+  border: 2px solid rgb(255 255 255 / 90%);
+  border-radius: calc(var(--frame) + 1px);
+  pointer-events: none;
+}
+.plate-bolts {
+  position: absolute;
+  inset: 50% var(--bolt-inset) auto;
+  transform: translateY(-50%);
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.plate-bolts::before,
+.plate-bolts::after {
+  content: "";
+  width: var(--bolt-size);
+  height: var(--bolt-size);
+  border-radius: 50%;
+  background: linear-gradient(135deg, #fff, #c1cddd 43%, #586b80 45% 55%, #c1cddd 57%, #8597a9);
+  box-shadow: 0 1px 2px #071e37;
+}
+.plate-bolts::after {
+  transform: rotate(72deg);
+}
+.plate-name {
+  font-size: clamp(24px, 5vw, var(--t-title));
+}
+.brand-link {
+  flex: none;
+  text-decoration: none;
+}
+.plate-small,
+.plate-medium {
+  --frame: 4px;
+  --bolt-inset: 9px;
+  --bolt-size: 5px;
+  border-radius: 9px;
+  padding: 9px 21px 7px;
+}
+.plate-small {
+  overflow: hidden;
+  transform-origin: 50% 0;
+  font-size: clamp(17px, 4vw, 21px);
+}
+.plate-medium {
+  font-size: var(--t-body);
+  transition: filter var(--duration-fast);
+}
+.group-row:hover .plate-medium {
+  filter: brightness(1.1);
+}
+.roster,
+.member-info {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  overflow-wrap: anywhere;
+}
+.roster {
+  margin-top: var(--space-sm);
+  flex-wrap: wrap;
+  font-size: var(--t-label);
+  color: var(--ink-soft);
+}
+.group-row .roster {
+  font-size: var(--t-fine);
+}
+.avatar-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  padding-left: 6px;
+}
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  height: var(--avatar-size);
+  min-width: var(--avatar-size);
+  border-radius: 50%;
+  border: 2px solid var(--sheet);
+  box-shadow: 0 1px 3px #122d4921;
+  font-size: calc(var(--avatar-size) * 0.45);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1;
+}
+.avatar-group .avatar {
+  margin-left: -6px;
+}
+.avatar-more {
+  background: var(--plate-wash);
+  color: var(--plate-deep);
+  padding-inline: 3px;
+  border-radius: 999px;
+}
+
+/* 紙膠帶便條 */
+.memo {
+  --note: #e2effd;
+  --tape: #abc9e7;
+  position: relative;
+  background: var(--note);
+  border-radius: 3px;
+  box-shadow: 0 2px 4px #4a39221c, inset 0 -1px #0001;
+}
+.memo::before {
+  content: "";
+  position: absolute;
+  width: var(--tape-width, 58px);
+  height: 13px;
+  inset-inline: 0;
+  margin-inline: auto;
+  top: -6px;
+  background: var(--tape);
+  opacity: .8;
+  transform: rotate(-4deg);
+  pointer-events: none;
+}
+.memo:nth-child(even)::before {
+  transform: rotate(3deg);
+}

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useParams } from "react-router-dom";
 import { api } from "../lib/api";
 import { useGroupInbox } from "../hooks/useGroupInbox";
+import NamePlate from "./ui/NamePlate";
+import { AvatarGroup } from "./ui/Avatar";
 
 /** 群組分頁共用同一份資料。 */
 export default function GroupLayout() {
@@ -12,6 +14,10 @@ export default function GroupLayout() {
 function GroupView({ groupId }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
+  const actionError = useRef(null);
+  useEffect(() => {
+    if (error) actionError.current?.scrollIntoView({ block: "nearest" });
+  }, [error]);
   const nextRequest = useRef(0);
   const appliedRequest = useRef(0);
 
@@ -104,11 +110,14 @@ function GroupView({ groupId }) {
 
       {/* 群組名稱做成藍底白字的門牌：這一戶是誰家 */}
       <header className="house-head">
-        <div className="plate">
+        <NamePlate as="div">
           <h1 className="plate-name">{group.name}</h1>
-          <p className="plate-roster">
+        </NamePlate>
+        <div className="roster">
+          <AvatarGroup members={group.members} />
+          <span>
             {group.members.length} 位住戶：{group.members.map((m) => m.username).join("、")}
-          </p>
+          </span>
         </div>
       </header>
 
@@ -134,7 +143,7 @@ function GroupView({ groupId }) {
 
         {error && (
           <div className="block">
-            <p className="notice">{error}</p>
+            <p className="notice" ref={actionError} role="alert">{error}</p>
           </div>
         )}
       </main>

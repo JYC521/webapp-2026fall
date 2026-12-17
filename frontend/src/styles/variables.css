@@ -1,0 +1,41 @@
+/* HouseMate — 門牌藍、暖陶磚、印章紅。 */
+
+:root {
+  --tile: #edf0f1;
+  --sheet: #ffffff;
+  --board-paper: radial-gradient(#ded9cc .8px, transparent 1px) 0 0 / 12px 12px, #faf8f1;
+  --ink: #1a2230;
+  --ink-soft: #556070;
+  --ink-faint: #6c7583;
+  --rule: #e3e7ea;
+  --rule-strong: #c9d0d6;
+  --plate: #1c4e8e;
+  --plate-deep: #143b6d;
+  --plate-wash: #edf2f9;
+  --seal: #b02a21;
+  --seal-wash: #fbeeec;
+  --marker: #e8b10c;
+  --marker-wash: #fff7da;
+
+  --font: "Overpass", "Chiron GoRound TC", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+
+  --t-fine: 12.5px;
+  --t-label: 13.5px;
+  --t-body: 15px;
+  --t-head: 17px;
+  --t-title: 30px;
+  --t-figure: 32px;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --shadow-sm: 0 2px 4px rgb(18 45 73 / 8%);
+  --shadow-md: 0 6px 20px rgb(18 45 73 / 7%);
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+  --brick-wall: url("../assets/brick-wall.webp") center top / clamp(690px, 76vw, 1080px) auto repeat;
+
+  color-scheme: light;
+}

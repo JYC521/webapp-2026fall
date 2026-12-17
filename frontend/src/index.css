@@ -1,33 +1,5 @@
-/* HouseMate — 門牌藍、磁磚白、印章紅。
-   唯一張揚的元素是藍底白字的門牌；其餘保持安靜。金額一律用 Overpass 等寬數字。 */
-
-:root {
-  --tile: #edf0f1;
-  --sheet: #ffffff;
-  --ink: #1a2230;
-  --ink-soft: #556070;
-  --ink-faint: #6c7583;
-  --rule: #e3e7ea;
-  --rule-strong: #c9d0d6;
-  --plate: #1c4e8e;
-  --plate-deep: #143b6d;
-  --plate-wash: #edf2f9;
-  --seal: #b02a21;
-  --seal-wash: #fbeeec;
-  --marker: #e8b10c;
-  --marker-wash: #fff7da;
-
-  --font: "Overpass", "Chiron GoRound TC", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
-
-  --t-fine: 12.5px;
-  --t-label: 13.5px;
-  --t-body: 15px;
-  --t-head: 17px;
-  --t-title: 30px;
-  --t-figure: 32px;
-
-  color-scheme: light;
-}
+@import "./styles/variables.css";
+@import "./styles/components.css";
 
 * {
   box-sizing: border-box;
@@ -35,7 +7,9 @@
 
 body {
   margin: 0;
-  background: var(--tile);
+  background:
+    linear-gradient(145deg, #fff6e66b, #fff6e631),
+    var(--brick-wall), #eed5c4;
   color: var(--ink);
   font: 400 var(--t-body) / 1.6 var(--font);
   -webkit-font-smoothing: antialiased;
@@ -67,104 +41,6 @@ a {
   color: var(--seal);
 }
 
-/* ---------- 門牌：整套設計唯一的大動作 ---------- */
-
-.plate {
-  display: inline-flex;
-  flex-direction: column;
-  gap: 2px;
-  max-width: 100%;
-  padding: 18px 28px 16px;
-  border-radius: 12px;
-  background: var(--plate);
-  color: #fff;
-  /* 門牌的白色內框：外圈留一道藍邊，再畫一條白線 */
-  box-shadow:
-    inset 0 0 0 6px var(--plate),
-    inset 0 0 0 8px rgb(255 255 255 / 92%);
-}
-.plate-name {
-  font-size: var(--t-title);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-.plate-roster {
-  margin: 0;
-  font-size: var(--t-label);
-  letter-spacing: 0.04em;
-  color: rgb(255 255 255 / 84%);
-}
-
-/* 小門牌：左上角的品牌字 */
-.wordmark {
-  display: inline-block;
-  padding: 9px 20px 6px;
-  border-radius: 10px;
-  background: var(--plate);
-  color: #fff;
-  font-size: 21px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  line-height: 1.3;
-  text-decoration: none;
-  box-shadow:
-    inset 0 0 0 4px var(--plate),
-    inset 0 0 0 6px rgb(255 255 255 / 90%);
-  position: relative;
-  overflow: hidden;
-  transform-origin: 50% 0; /* 晃動時以上緣為軸，像吊著的招牌 */
-}
-/* 每 5 秒一道光掃過門牌，像琺瑯門牌的反光；其餘時間靜止 */
-.wordmark::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    105deg,
-    transparent 40%,
-    rgb(255 255 255 / 45%) 50%,
-    transparent 60%
-  );
-  background-size: 250% 100%;
-  background-position: 150% 0;
-  pointer-events: none;
-  animation: plate-shine 5s ease-in-out 1s infinite;
-}
-@keyframes plate-shine {
-  0% {
-    background-position: 150% 0;
-  }
-  22%,
-  100% {
-    background-position: -50% 0;
-  }
-}
-/* 滑鼠移上去：左右晃幾下再停住 */
-.wordmark:hover,
-.wordmark:focus-visible {
-  animation: plate-swing 0.7s ease-in-out;
-}
-@keyframes plate-swing {
-  0%,
-  100% {
-    transform: rotate(0);
-  }
-  20% {
-    transform: rotate(-6deg);
-  }
-  40% {
-    transform: rotate(5deg);
-  }
-  60% {
-    transform: rotate(-3deg);
-  }
-  80% {
-    transform: rotate(1.5deg);
-  }
-}
-
 /* ---------- 版面 ---------- */
 
 .page {
@@ -180,12 +56,50 @@ a {
   gap: 12px;
   margin-bottom: 28px;
 }
+/* 讓直接覆在磚牆上的文字避開砂漿紋理。 */
+.crumb,
+.house-head .roster,
+.screen-nav {
+  background: rgb(255 253 249 / 96%);
+  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-sm);
+  padding: 5px 12px;
+}
+.house-head .roster {
+  width: fit-content;
+}
 .whoami {
+  --note: #fff3c6;
+  --tape: #efcf76;
+  --tape-width: 38px;
   display: flex;
-  align-items: baseline;
+  align-items: center;
+  min-width: 0;
   gap: 10px;
+  padding: 5px 6px 3px 14px;
   font-size: var(--t-label);
-  color: var(--ink-soft);
+  font-weight: 600;
+}
+.whoami > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.whoami button.quiet {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  border-radius: 0;
+  padding-inline: 10px 6px;
+  border-left: 1px dashed #bda663;
+  text-decoration: none;
+  font-weight: 600;
+}
+.whoami button.quiet:hover {
+  text-decoration: underline;
 }
 
 .crumb {
@@ -212,7 +126,8 @@ a {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 26px;
-  margin: 0 4px 0;
+  padding: 4px 16px 0;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
 }
 .screen-nav a {
   display: inline-flex;
@@ -249,11 +164,13 @@ a {
 .sheet {
   background: var(--sheet);
   border: 1px solid var(--rule);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
   overflow: hidden;
 }
 .screen-nav + .sheet {
-  margin-top: -1px;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
 }
 .block {
   padding: 26px 28px;
@@ -333,26 +250,10 @@ a {
   font-size: var(--t-fine);
   color: var(--ink-faint);
 }
-/* 說明文字與編輯／刪除同一行 */
-.row-sub {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 14px;
-  margin-top: 2px;
-}
-.row-sub .row-actions {
-  margin-left: auto;
-}
-.row-sub .row-meta {
-  margin-top: 0;
-}
 .row-meta a {
   white-space: nowrap;
 }
-.row-sub.indented {
-  padding-left: 27px;
-}
+
 .row-main > .quiet {
   margin-top: 4px;
   padding-left: 0;
@@ -458,142 +359,6 @@ a {
 .empty + .empty,
 .after {
   margin-top: 12px;
-}
-
-/* ---------- 群組列表：總覽、待辦、群組近況 ---------- */
-
-/* 這頁內容較多，欄寬放寬，桌面版分兩欄 */
-.page:has(.dashboard) {
-  max-width: 1040px;
-}
-.overview {
-  margin-bottom: 22px;
-  padding: 4px 4px 0;
-}
-.overview-hello {
-  margin: 0 0 14px;
-  color: var(--ink-soft);
-}
-.overview-figures {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 0;
-}
-.overview-figure {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding-right: 40px;
-}
-.overview-figure + .overview-figure {
-  padding-left: 40px;
-  border-left: 1px solid var(--rule-strong);
-}
-.overview-label {
-  font-size: var(--t-label);
-  font-weight: 700;
-  color: var(--ink-soft);
-}
-.overview-figure .figure {
-  font-size: 44px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.01em;
-  text-align: left;
-}
-.overview-note {
-  margin: 14px 0 0;
-  font-size: var(--t-label);
-  color: var(--ink-faint);
-}
-
-.dash-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
-}
-
-/* 待辦：左邊一個類別小標，中間說明，右邊金額 */
-.row.todo-row {
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: start;
-  column-gap: 12px;
-}
-.todo-row .figure {
-  min-width: 0;
-}
-.todo-tag {
-  min-width: 48px;
-  margin-top: 1px;
-  padding: 2px 8px 1px;
-  border-radius: 5px;
-  font-size: 12.5px;
-  font-weight: 700;
-  text-align: center;
-  white-space: nowrap;
-}
-.todo-tag.pay {
-  background: var(--seal-wash);
-  color: var(--seal);
-}
-.todo-tag.get {
-  background: var(--plate-wash);
-  color: var(--plate);
-}
-.todo-tag.due {
-  background: var(--marker-wash);
-  color: #7a5a00;
-}
-.todo-tag.chore,
-.todo-tag.truck {
-  background: var(--tile);
-  color: var(--ink-soft);
-}
-.row-meta.urgent {
-  color: var(--seal);
-}
-
-/* 群組近況 */
-.group-name {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.group-net {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-}
-.group-net-line {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-.group-net-label {
-  font-size: var(--t-fine);
-  color: var(--ink-faint);
-}
-.group-net .figure {
-  font-size: var(--t-head);
-}
-
-@media (max-width: 860px) {
-  .dash-grid {
-    grid-template-columns: 1fr;
-  }
-}
-@media (max-width: 540px) {
-  .overview-figure {
-    padding-right: 22px;
-  }
-  .overview-figure + .overview-figure {
-    padding-left: 22px;
-  }
-  .overview-figure .figure {
-    font-size: 32px;
-  }
 }
 
 /* ---------- 結算紀錄：每次結算收合成一列 ---------- */
@@ -702,7 +467,7 @@ select {
   width: 100%;
   padding: 9px 12px 8px;
   border: 1px solid var(--rule-strong);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--sheet);
   color: var(--ink);
   font: inherit;
@@ -749,9 +514,10 @@ a:focus-visible {
 }
 
 button {
-  padding: 8px 16px 7px;
+  transition: background-color var(--duration-fast), color var(--duration-fast);
+  padding: 8px var(--space-md) 7px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--plate);
   color: #fff;
   font: inherit;
@@ -825,7 +591,7 @@ button.quiet.danger:hover:not(:disabled) {
 .notice {
   margin: 12px 0 0;
   padding: 10px 14px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--seal-wash);
   color: var(--seal);
   font-size: var(--t-label);
@@ -895,169 +661,6 @@ fieldset > .check + .check {
   color: var(--seal);
 }
 
-/* ---------- 登入：雙色背景，中間一張卡片（左門牌、右表單） ---------- */
-
-/* 背景：左上深藍漸層到右下磁磚白 */
-.entry-page {
-  display: grid;
-  place-items: center;
-  min-height: 100vh;
-  min-height: 100dvh;
-  padding: 40px 24px;
-  background: linear-gradient(to bottom right, var(--plate-deep) 0%, var(--plate) 35%, var(--tile) 100%);
-}
-.entry-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  width: 100%;
-  max-width: 960px;
-  min-height: 560px;
-  border-radius: 22px;
-  overflow: hidden;
-  background: var(--sheet);
-  box-shadow: 0 24px 60px rgb(10 25 50 / 28%);
-}
-
-/* 左半：門牌，外圈藍邊再一條白線，和群組頁的門牌同一套畫法 */
-.entry-hero {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 32px;
-  position: relative;
-  padding: 52px 52px 44px;
-  background: var(--plate);
-  color: #fff;
-}
-/* 門牌的白色內框；用圓角框線，轉角才會跟卡片的圓角平行 */
-.entry-hero::before {
-  content: "";
-  position: absolute;
-  inset: 12px;
-  border: 2px solid rgb(255 255 255 / 92%);
-  border-radius: 12px;
-  pointer-events: none;
-}
-.entry-hero-name {
-  font-size: clamp(40px, 5vw, 56px);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  line-height: 1.05;
-}
-.entry-hero-sub {
-  margin: 10px 0 0;
-  font-size: var(--t-body);
-  letter-spacing: 0.12em;
-  color: rgb(255 255 255 / 80%);
-}
-.tagline {
-  min-height: 2.9em; /* 預留兩行：刪到空字串或換句時，版面不跳動 */
-  margin: 0;
-  font-size: clamp(24px, 2.8vw, 32px);
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  line-height: 1.45;
-  white-space: pre-line; /* 句中的 \n 換行 */
-}
-.entry-hero-foot {
-  margin: 0;
-  font-size: var(--t-label);
-  color: rgb(255 255 255 / 72%);
-}
-
-/* 打字機游標：細直線，在門牌上是白色 */
-.caret {
-  display: inline-block;
-  width: 2px;
-  height: 1.05em;
-  margin-left: 3px;
-  vertical-align: -0.15em;
-  background: currentColor;
-}
-.caret.blinking {
-  animation: caret-blink 1s steps(1) infinite;
-}
-@keyframes caret-blink {
-  50% {
-    opacity: 0;
-  }
-}
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/* 右半：表單，卡片本身就是白底，不再加框 */
-.entry-side {
-  display: flex;
-  align-items: center;
-  padding: 48px 52px;
-}
-.entry-form-card {
-  width: 100%;
-}
-.entry-form-card h2 {
-  font-size: 24px;
-}
-.entry-form-card .entry-lead {
-  margin: 4px 0 24px;
-  font-size: var(--t-label);
-  color: var(--ink-faint);
-}
-.entry-form-card button[type="submit"] {
-  width: 100%;
-  margin-top: 6px;
-  padding-top: 11px;
-  padding-bottom: 10px;
-}
-.switch-mode {
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid var(--rule);
-  text-align: center;
-}
-
-/* 窄螢幕：卡片改成上下堆疊 */
-@media (max-width: 820px) {
-  .entry-page {
-    align-items: start;
-    padding: 20px 14px 40px;
-  }
-  .entry-card {
-    grid-template-columns: 1fr;
-    min-height: 0;
-    border-radius: 18px;
-  }
-  .entry-hero {
-    gap: 18px;
-    padding: 32px 28px 28px;
-  }
-  .entry-hero::before {
-    inset: 8px;
-    border-radius: 10px;
-  }
-  .entry-hero-name {
-    font-size: 38px;
-  }
-  .entry-hero-sub {
-    margin-top: 6px;
-    font-size: var(--t-label);
-  }
-  .tagline {
-    font-size: 19px;
-  }
-  .entry-hero-foot {
-    display: none;
-  }
-  .entry-side {
-    padding: 26px 22px 24px;
-  }
-}
-
 /* ---------- 對話框與浮動通知 ---------- */
 
 .confirm-dialog {
@@ -1104,7 +707,7 @@ fieldset > .check + .check {
   background: var(--plate);
   color: #fff;
   box-shadow: 0 6px 20px rgb(20 40 70 / 22%);
-  animation: toast-in 0.25s ease-out;
+  animation: toast-in var(--duration-normal) ease-out;
 }
 .inbox-toast p {
   margin: 0;
@@ -1127,7 +730,7 @@ fieldset > .check + .check {
 .row.uncovered {
   margin: 0 -14px;
   padding: 13px 14px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   border-bottom-color: transparent;
   background: var(--seal-wash);
 }
@@ -1142,10 +745,6 @@ fieldset > .check + .check {
   .page {
     padding: 16px 14px 64px;
   }
-  .wordmark {
-    padding: 7px 15px 5px;
-    font-size: 17px;
-  }
   .masthead {
     margin-bottom: 20px;
   }
@@ -1158,14 +757,10 @@ fieldset > .check + .check {
   .entry-form {
     padding: 18px 16px;
   }
-  .plate {
-    padding: 16px 22px 14px;
-  }
-  .plate-name {
-    font-size: 24px;
-  }
   .screen-nav {
-    gap: 2px 18px;
+    gap: 2px 12px;
+    justify-content: space-between;
+    padding-inline: 12px;
   }
   .balance-row .figure {
     font-size: 26px;
@@ -1173,15 +768,6 @@ fieldset > .check + .check {
   .row > .figure,
   .settlement > summary .figure {
     min-width: 80px;
-  }
-  /* 說明文字與按鈕改成上下兩行 */
-  .row-sub {
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 2px;
-  }
-  .row-sub .row-meta {
-    align-self: stretch;
   }
   .settlement-body {
     margin-left: 0;

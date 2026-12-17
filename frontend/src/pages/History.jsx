@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useOutletContext } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate, useOutletContext } from "react-router-dom";
 import ConfirmDialog from "../components/ConfirmDialog";
 import { api } from "../lib/api";
 import { money, shortDate, settlementStamp } from "../lib/format";
@@ -8,8 +8,22 @@ export default function History() {
   const { expenses, settlements, group, groupId, me, nameOf, run } = useOutletContext();
   const [undoId, setUndoId] = useState(null);
 
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [newId] = useState(location.state?.settlementId);
+  const [stamped, setStamped] = useState(false);
+  const newRecord = useRef(null);
+  const expandedId = settlements.find((s) => s.id === newId)?.id ?? settlements[0]?.id;
+
+  // 消耗這次導頁的提示，重新整理或上一頁再返回時不重播。
+  useEffect(() => {
+    if (location.state?.settlementId == null) return;
+    newRecord.current?.scrollIntoView({ block: "start" });
+    navigate(".", { replace: true, state: null });
+  }, [location.state, navigate]);
+
   return (
-    <section className="block">
+    <section className="block receipt-book">
       <div className="block-head">
         <h2 className="block-title">結算紀錄</h2>
         {settlements.length > 0 && <span className="block-note">{settlements.length} 次</span>}
@@ -18,7 +32,7 @@ export default function History() {
       {settlements.length === 0 ? (
         <p className="empty">尚無結算紀錄。在帳本勾選項目即可結算。</p>
       ) : (
-        settlements.map((s, index) => {
+        settlements.map((s) => {
           const covered = expenses.filter((e) => e.settlement_id === s.id);
           const total = covered.reduce((sum, e) => sum + e.amount, 0);
           const paid = s.transfers
@@ -29,8 +43,12 @@ export default function History() {
             .reduce((sum, t) => sum + t.amount, 0);
 
           return (
-            // 最新的一次預設展開：結算完會被導到這裡，要馬上看到結果
-            <details key={s.id} className="settlement" open={index === 0}>
+            <details
+              key={s.id}
+              className="settlement"
+              open={s.id === expandedId}
+              ref={s.id === newId ? newRecord : null}
+            >
               <summary>
                 <span className="row-main">
                   <span className="row-title">
@@ -50,7 +68,15 @@ export default function History() {
               </summary>
 
               <div className="settlement-body">
-                <h4 className="block-title">應付款</h4>
+                <div className="receipt-head">
+                  <h4 className="block-title">應付款</h4>
+                  <span
+                    className={s.id === newId && !stamped ? "stamp just-settled" : "stamp"}
+                    onAnimationEnd={() => setStamped(true)}
+                  >
+                    已結算
+                  </span>
+                </div>
                 {s.transfers.length === 0 ? (
                   <p className="empty">無需轉帳，各自負擔已相抵。</p>
                 ) : (

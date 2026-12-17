@@ -1,36 +1,46 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api, currentUsername } from "../lib/api";
-import { money } from "../lib/format";
+import { money, taipeiStamp } from "../lib/format";
 import { useDashboard } from "../hooks/useDashboard";
 import LineBindingCard from "../components/LineBindingCard";
+import Icon from "../components/ui/Icon";
+import NamePlate from "../components/ui/NamePlate";
+import { AvatarGroup } from "../components/ui/Avatar";
 
 /** 總覽：所有群組加總的應付、應收。 */
 function Overview({ groups, board }) {
-  const count = groups?.length ?? 0;
+  const [hour] = useState(() => Number(taipeiStamp(Date.now()).slice(11, 13)));
+  const greeting = hour < 5 || hour >= 18 ? "晚安" : hour < 12 ? "早安" : "午安";
+  const loaded = groups.length - board.failed;
+  const showTotals = board.ready && loaded > 0;
   return (
     <section className="overview" aria-label="總覽">
-      <p className="overview-hello">{currentUsername()}，這是你目前在各群組的帳。</p>
+      <div className="overview-intro">
+        <h1 className="overview-hello">{greeting}，{currentUsername()}！</h1>
+        <p className="overview-note">
+          {!board.ready ? "正在整理各群組的帳…" : (
+            <>
+              {loaded > 0 && `${loaded} 個群組的未結款項。`}
+              {board.failed > 0 && `有 ${board.failed} 個群組載入失敗。`}
+              {board.todos.some((t) => t.kind === "pay" || t.kind === "get") &&
+                "轉帳請見待辦。"}
+            </>
+          )}
+        </p>
+      </div>
       <div className="overview-figures">
-        <div className="overview-figure">
-          <span className="overview-label">你應付</span>
+        <div className="overview-figure memo">
+          <span className="overview-label"><Icon name="pay" />你應付</span>
           <span className={board.owe > 0 ? "figure debit" : "figure"}>
-            {board.ready ? money(board.owe) : "—"}
+            {showTotals ? money(board.owe) : "—"}
           </span>
         </div>
-        <div className="overview-figure">
-          <span className="overview-label">你應收</span>
-          <span className="figure">{board.ready ? money(board.owed) : "—"}</span>
+        <div className="overview-figure memo">
+          <span className="overview-label"><Icon name="get" />你應收</span>
+          <span className="figure">{showTotals ? money(board.owed) : "—"}</span>
         </div>
       </div>
-      <p className="overview-note">
-        {!board.ready
-          ? "整理各群組的帳中"
-          : `合計 ${count} 個群組還沒結算的項目${board.failed ? `，其中 ${board.failed} 個群組載入失敗` : ""}。` +
-            (board.todos.some((t) => t.kind === "pay" || t.kind === "get")
-              ? "已結算、等待確認收款的轉帳列在待辦。"
-              : "")}
-      </p>
     </section>
   );
 }
@@ -38,9 +48,9 @@ function Overview({ groups, board }) {
 /** 待辦：跨群組、需要我動手的事，點了直接到對應的畫面。 */
 function Todos({ board, multiGroup }) {
   return (
-    <section className="block">
+    <section className="block bulletin">
       <div className="block-head">
-        <h2 className="block-title">待辦</h2>
+        <h2 className="block-title"><Icon name="board" size={21} />待辦佈告欄</h2>
         {board.ready && board.todos.length > 0 && (
           <span className="block-note">{board.todos.length} 件</span>
         )}
@@ -48,12 +58,20 @@ function Todos({ board, multiGroup }) {
       {!board.ready ? (
         <p className="empty">載入中</p>
       ) : board.todos.length === 0 ? (
-        <p className="empty">目前沒有要處理的事。新的付款、到期項目和家務會出現在這裡。</p>
+        board.failed ? (
+          <p className="empty">部分群組無法載入，目前沒有可顯示的待辦。</p>
+        ) : (
+          <div className="clear-board">
+            <Icon name="check" size={30} />
+            <strong>目前沒有待辦！</strong>
+            <p className="empty">付款提醒、到期項目和家務會出現在這裡。</p>
+          </div>
+        )
       ) : (
         <ul className="rows">
           {board.todos.map((t) => (
-            <li key={`${t.groupId}-${t.key}`} className="row todo-row">
-              <span className={`todo-tag ${t.kind}`}>{t.tag}</span>
+            <li key={`${t.groupId}-${t.key}`} className={`row memo todo-row${t.urgent ? " urgent" : t.kind === "due" ? " upcoming" : ""}`}>
+              <span className="todo-tag"><Icon name={t.kind} />{t.tag}</span>
               <div className="row-main">
                 <Link className="row-title row-link" to={t.to}>
                   {t.title}
@@ -76,32 +94,26 @@ function Todos({ board, multiGroup }) {
 /** 群組近況：每一戶我的應付應收（只算未結算項目）、未讀通知、未結項目數與下一班垃圾車。 */
 function GroupRow({ group, detail }) {
   const ok = detail && !detail.failed;
-  const facts = detail?.failed
-    ? ["近況載入失敗"]
-    : detail
-      ? [
-          detail.unsettledCount > 0 ? `${detail.unsettledCount} 筆未結項目` : "沒有未結項目",
-          detail.nextTruck ? `下一班垃圾車 ${detail.nextTruck}` : null,
-        ].filter(Boolean)
-      : ["載入中"];
 
   return (
     <li className="row group-row">
       <div className="row-main">
         <span className="group-name">
           <Link className="row-title row-link" to={`/g/${group.id}`}>
-            {group.name}
+            <NamePlate size="medium">{group.name}</NamePlate>
           </Link>
           {detail?.unread > 0 && (
             <span className="count" aria-label={`${detail.unread} 則未讀通知`}>{detail.unread}</span>
           )}
         </span>
-        <span className="row-meta">{group.members.map((m) => m.username).join("、")}</span>
-        <span className="row-meta">{facts.join("，")}</span>
+        <div className="roster">
+          <AvatarGroup members={group.members} size={26} />
+          <span>{group.members.map((m) => m.username).join("、")}</span>
+        </div>
       </div>
       {ok && (
         <span className="group-net">
-          {detail.owe === 0 && detail.owed === 0 && <span className="group-net-label">已結清</span>}
+          {detail.owe === 0 && detail.owed === 0 && <span className="settled-label"><Icon name="check" size={14} />已結清</span>}
           {detail.owe > 0 && (
             <span className="group-net-line">
               <span className="group-net-label">應付</span>
@@ -116,6 +128,15 @@ function GroupRow({ group, detail }) {
           )}
         </span>
       )}
+      <div className="group-facts">
+        <span className="row-meta">
+          {!detail ? "載入中" : detail.failed ? "近況載入失敗" :
+            detail.unsettledCount ? `${detail.unsettledCount} 筆未結項目` : "沒有未結項目"}
+        </span>
+        {detail?.nextTruck && (
+          <span className="row-meta"><Icon name="truck" size={15} />下一班垃圾車 {detail.nextTruck}</span>
+        )}
+      </div>
     </li>
   );
 }
@@ -124,22 +145,23 @@ export default function Groups() {
   const navigate = useNavigate();
   const [groups, setGroups] = useState(null);
   const [name, setName] = useState("");
-  const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const [createError, setCreateError] = useState("");
   const board = useDashboard(groups);
 
   useEffect(() => {
-    api("/groups").then(setGroups).catch((err) => setError(err.message));
+    api("/groups").then(setGroups).catch((err) => setLoadError(err.message));
   }, []);
 
   async function create(e) {
     e.preventDefault();
-    setError("");
+    setCreateError("");
     try {
       const group = await api("/groups", { method: "POST", body: { name } });
       setName("");
       navigate(`/g/${group.id}`);
     } catch (err) {
-      setError(err.message);
+      setCreateError(err.message);
     }
   }
 
@@ -156,15 +178,17 @@ export default function Groups() {
           </main>
         )}
 
-        <aside className="sheet">
-          <section className="block">
+        <aside className="sheet block group-sidebar">
+          <section className="memo my-groups" aria-labelledby="my-groups">
             <div className="block-head">
-              <h2 className="block-title">你的群組</h2>
+              <h2 className="block-title" id="my-groups">我的群組</h2>
               {hasGroups && <span className="block-note">{groups.length} 個</span>}
             </div>
 
-            {groups === null ? (
-              <p className="empty">{error ? "" : "載入中"}</p>
+            {loadError ? (
+              <p className="notice" role="alert">{loadError}</p>
+            ) : groups === null ? (
+              <p className="empty">載入中</p>
             ) : groups.length === 0 ? (
               <p className="empty">尚未加入任何群組。建立一個開始記帳，或請室友傳邀請連結給你。</p>
             ) : (
@@ -174,22 +198,28 @@ export default function Groups() {
                 ))}
               </ul>
             )}
+          </section>
 
+          <section className="memo new-group" aria-labelledby="new-group">
+            <h2 className="block-title" id="new-group">
+              <span aria-hidden="true">＋</span>新建群組
+            </h2>
             <form onSubmit={create} className="inline-form">
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="例如：民生東路 3F"
+                placeholder="群組名稱，例如民生東路 3F"
                 aria-label="群組名稱"
                 required
               />
               <button type="submit">建立群組</button>
             </form>
-
-            {error && <p className="notice">{error}</p>}
+            {createError && <p className="notice" role="alert">{createError}</p>}
           </section>
 
-          <LineBindingCard />
+          <div className="memo line-note">
+            <LineBindingCard />
+          </div>
         </aside>
       </div>
     </div>

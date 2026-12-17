@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useOutletContext } from "react-router-dom";
 import { api } from "../lib/api";
-import { money, shortDate, taipeiDate } from "../lib/format";
+import { money, taipeiDate } from "../lib/format";
+import ExpenseRow from "../components/ExpenseRow";
+import SettlementBar from "../components/SettlementBar";
 import ExpenseForm from "../components/ExpenseForm";
 import ConfirmDialog from "../components/ConfirmDialog";
 
@@ -69,9 +71,18 @@ export default function Ledger() {
   const [editing, setEditing] = useState(null);
   const [adding, setAdding] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(null);
+  const [settling, setSettling] = useState(false);
+  const formStart = useRef(null);
+
+  useEffect(() => {
+    if (editing || adding) formStart.current?.scrollIntoView({ block: "start" });
+  }, [editing, adding]);
 
   const unsettled = expenses.filter((e) => !e.is_settled);
   const selectedExpenses = unsettled.filter((expense) => selected.includes(expense.id));
+  const total = selectedExpenses.reduce((sum, e) => sum + e.amount, 0);
+  const members = new Map(group.members.map((member) => [member.id, member]));
   const myDebts = debts.filter((d) => d.from_member_id === me || d.to_member_id === me);
   const otherDebts = debts.filter((d) => d.from_member_id !== me && d.to_member_id !== me);
 
@@ -85,18 +96,28 @@ export default function Ledger() {
 
   async function settle() {
     setConfirming(false);
-    const ok = await run(() =>
-      api(`/groups/${groupId}/settlements`, {
+    if (settling || !selectedExpenses.length) return;
+    setSettling(true);
+    let settlement;
+    const ok = await run(async () => {
+      settlement = await api(`/groups/${groupId}/settlements`, {
         method: "POST",
         body: { expense_ids: selectedExpenses.map((expense) => expense.id) },
-      })
-    );
-    // 結算後跳到紀錄畫面，使用者才看得到該轉多少錢給誰
-    if (ok) navigate(`/g/${groupId}/history`);
+      });
+    });
+    setSettling(false);
+    if (ok) navigate(`/g/${groupId}/history`, { state: { settlementId: settlement.id } });
+  }
+
+  async function deleteExpense() {
+    const id = deleting.id;
+    setDeleting(null);
+    const ok = await run(() => api(`/groups/${groupId}/expenses/${id}`, { method: "DELETE" }));
+    if (ok && editing?.id === id) closeForm();
   }
 
   return (
-    <>
+    <div className="ledger-paper">
       <PaymentReminders expenses={expenses} settlements={settlements} groupId={groupId} me={me} nameOf={nameOf} />
       <section className="block">
         <div className="block-head">
@@ -151,7 +172,7 @@ export default function Ledger() {
       </section>
 
       <section className="block">
-        <div className="block-head">
+        <div className="block-head" ref={formStart}>
           <h2 className="block-title">未結項目</h2>
           {!adding && !editing && <button onClick={() => setAdding(true)}>新增項目</button>}
         </div>
@@ -175,82 +196,51 @@ export default function Ledger() {
           <p className="empty">沒有未結項目。新增一筆共同支出開始記錄。</p>
         ) : (
           <>
-            <ul className="rows">
+            <div className="expense-toolbar">
+              <span>勾選要一起結算的項目</span>
+              <button className="quiet" onClick={() => setSelected(unsettled.map((e) => e.id))}>
+                全選
+              </button>
+            </div>
+            <ul className="rows expense-list">
               {unsettled.map((e) => (
-                <li key={e.id} className="row">
-                  <div className="row-main">
-                    {/* 按鈕不能放進 label，否則點編輯會順手勾到 checkbox */}
-                    <label className="check">
-                      <input
-                        type="checkbox"
-                        checked={selected.includes(e.id)}
-                        onChange={() => toggle(e.id)}
-                      />
-                      <span>
-                        <span className="date-col">{shortDate(e.spent_on)}</span>
-                        <span className="row-title">{e.description}</span>
-                      </span>
-                    </label>
-                    <div className="row-sub indented">
-                      <span className="row-meta">
-                        {nameOf(e.payer_member_id)} 墊付，
-                        {Object.keys(e.shares).length} 人分攤，
-                        {e.shares[me] === undefined
-                          ? "你未分攤"
-                          : `你分攤 ${money(e.shares[me])}`}
-                      </span>
-                      {e.due_on && <span className="row-meta">繳款期限 {e.due_on}</span>}
-                      <span className="row-actions">
-                        <button className="quiet" onClick={() => setEditing(e)}>
-                          編輯
-                        </button>
-                        <button
-                          className="quiet danger"
-                          onClick={() =>
-                            run(() =>
-                              api(`/groups/${groupId}/expenses/${e.id}`, { method: "DELETE" })
-                            )
-                          }
-                        >
-                          刪除
-                        </button>
-                      </span>
-                    </div>
-                  </div>
-                  <span className="figure">{money(e.amount)}</span>
-                </li>
+                <ExpenseRow
+                  key={e.id}
+                  expense={e}
+                  payer={members.get(e.payer_member_id) ?? {
+                    id: e.payer_member_id, username: nameOf(e.payer_member_id),
+                  }}
+                  me={me}
+                  selected={selected.includes(e.id)}
+                  onToggle={() => toggle(e.id)}
+                  onEdit={() => setEditing(e)}
+                  onDelete={() => setDeleting(e)}
+                />
               ))}
             </ul>
-
-            <div className="actions">
-              {selectedExpenses.length === 0 ? (
-                <>
-                  <span className="empty">勾選要一起結算的項目。</span>
-                  <button
-                    className="quiet"
-                    onClick={() => setSelected(unsettled.map((e) => e.id))}
-                  >
-                    全選
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button onClick={() => setConfirming(true)}>結算所選 {selectedExpenses.length} 筆</button>
-                  <button className="quiet" onClick={() => setSelected([])}>
-                    清除選取
-                  </button>
-                </>
-              )}
-            </div>
+            {selectedExpenses.length > 0 && (
+              <SettlementBar
+                count={selectedExpenses.length}
+                total={total}
+                busy={settling}
+                onClear={() => setSelected([])}
+                onSettle={() => setConfirming(true)}
+              />
+            )}
           </>
         )}
       </section>
-      {confirming && (
+      {deleting && (
+        <ConfirmDialog title="刪除支出" onCancel={() => setDeleting(null)} onConfirm={deleteExpense}>
+          <p>確定刪除「{deleting.description}」{money(deleting.amount)}？刪除後無法復原。</p>
+        </ConfirmDialog>
+      )}
+      {confirming && selectedExpenses.length > 0 && (
         <ConfirmDialog title="確認結算" onCancel={() => setConfirming(false)} onConfirm={settle}>
-          <p>結算 {selectedExpenses.length} 筆，共 {money(selectedExpenses.reduce((sum, e) => sum + e.amount, 0))}。</p>
+          <p>結算 {selectedExpenses.length} 筆，共 {money(total)}。</p>
           <p>結算後項目將鎖定。若要修改，可在確認收款前復原結算。</p>
         </ConfirmDialog>
       )}
-    </>
+    </div>
   );
 }

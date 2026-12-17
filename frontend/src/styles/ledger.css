@@ -1,0 +1,217 @@
+/* overflow:hidden 會讓底部操作列跟著外框捲走。 */
+.sheet:has(> .ledger-paper) {
+  overflow: clip;
+  border: 0;
+  border-radius: 0 0 7px 7px;
+  box-shadow:
+    0 1px #beb5a5, 0 3px #f9f5e9,
+    0 4px #c5bcac, 0 6px #f6efdf,
+    0 10px 0 1px var(--plate-deep),
+    0 15px 18px #281e1d55;
+}
+.ledger-paper {
+  --gutter: 42px;
+  --rule: #b6cbdb;
+  padding-left: var(--gutter);
+  background:
+    url("../assets/ledger-binding.svg") left top / var(--gutter) auto no-repeat round,
+    url("../assets/paper-grain.svg") repeat,
+    linear-gradient(90deg, #112e50, #315a83 14%, #102b49 26%, #8c795f66 27%, transparent 78%)
+      left top / var(--gutter) 100% no-repeat,
+    linear-gradient(90deg, #c26f65aa 1px, transparent 1px 3px, #c26f6555 3px)
+      var(--gutter) 0 / 4px 100% no-repeat,
+    linear-gradient(105deg, #fbf5e5, #fffef9 42%, #fcf8ec);
+  box-shadow: inset -5px 0 10px -8px #744e2c88;
+}
+.ledger-paper > .block {
+  padding-left: 20px;
+}
+.ledger-paper .row-main,
+.receipt-book .row-main,
+.confirm-dialog p {
+  overflow-wrap: anywhere;
+}
+.ledger-paper .subledger,
+.ledger-paper .entry-form {
+  background: #e1ecf7b8;
+}
+.ledger-paper .block-head {
+  flex-wrap: wrap;
+}
+.expense-toolbar,
+.expense-details {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: var(--t-label);
+  color: var(--ink-soft);
+}
+.expense-toolbar {
+  justify-content: space-between;
+  padding-bottom: 8px;
+}
+.expense-list {
+  border-top: 1px solid var(--rule);
+}
+.expense-row {
+  padding: 14px 8px 12px;
+  border-bottom: 1px solid var(--rule);
+  transition: background-color var(--duration-fast);
+  scroll-margin-bottom: 120px;
+}
+.expense-row.selected {
+  background: #d6eaffc9;
+  box-shadow: inset 3px 0 var(--plate);
+}
+.expense-check {
+  display: grid;
+  grid-template-columns: 17px 48px minmax(0, 1fr) minmax(96px, auto);
+  font-weight: 600;
+}
+.expense-check .date-col {
+  margin: 0;
+  color: var(--plate);
+}
+.expense-check .figure {
+  font-size: var(--t-head);
+  line-height: 1.4;
+}
+.expense-details {
+  margin: 5px 0 0 27px;
+  font-size: var(--t-fine);
+  overflow-wrap: anywhere;
+}
+.payer {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.expense-details .row-actions {
+  margin-left: auto;
+}
+.expense-row :is(button, input) {
+  scroll-margin-bottom: 124px;
+}
+.settlement-bar {
+  position: sticky;
+  z-index: 1;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  background: var(--plate-deep);
+  color: white;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 16px #132e5138;
+  font-size: var(--t-label);
+}
+.settlement-bar strong {
+  font-size: var(--t-head);
+}
+.settlement-bar .row-actions {
+  margin-left: auto;
+}
+.settlement-bar button.quiet,
+.settlement-bar button.quiet:hover:not(:disabled) {
+  color: white;
+  text-decoration-color: #ffffff80;
+}
+.settlement-bar button:not(.quiet) {
+  background: var(--marker-wash);
+  color: var(--plate-deep);
+}
+.settlement-bar button:not(.quiet):hover:not(:disabled) {
+  background: #ffdf83;
+}
+.settlement-bar button:focus-visible {
+  outline-color: white;
+}
+.page:has(.settlement-bar) .inbox-toast {
+  bottom: auto;
+  top: 12px;
+}
+
+/* 收據上的印章僅表示項目已結算。 */
+.receipt-book .settlement > summary {
+  padding: 16px 16px 16px 34px;
+  align-items: center;
+}
+.receipt-book .settlement > summary::before {
+  top: calc(50% - 5px);
+  left: 13px;
+}
+.receipt-book .settlement-body {
+  margin: 0;
+  padding: 12px 18px 18px;
+  background: none;
+  border-radius: 0;
+  border-top: var(--receipt-rule);
+}
+.receipt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.receipt-head h4 {
+  margin: 0;
+}
+.stamp {
+  padding: 3px 8px;
+  font-weight: 700;
+  color: var(--seal);
+  border: 3px double currentColor;
+  border-radius: 4px;
+  letter-spacing: .1em;
+  transform-origin: right center;
+  transform: rotate(-7deg);
+}
+.just-settled {
+  animation: stamp-in 450ms ease-out;
+}
+@keyframes stamp-in {
+  from { opacity: 0; transform: scale(1.7) rotate(-16deg); }
+  70% { opacity: 1; transform: scale(.9) rotate(-6deg); }
+  to { transform: scale(1) rotate(-7deg); }
+}
+@media (max-width: 540px) {
+  .ledger-paper {
+    --gutter: 26px;
+  }
+  .ledger-paper > .block {
+    padding: 18px 12px;
+  }
+  .expense-check {
+    grid-template-columns: 17px minmax(0, 1fr) auto;
+    gap: 3px 8px;
+  }
+  .expense-check .row-title {
+    grid-area: 2 / 2 / 3 / -1;
+  }
+  .expense-check .figure {
+    grid-area: 1 / 3;
+  }
+  .expense-details {
+    margin-left: 25px;
+  }
+  .expense-details .row-actions {
+    width: 100%;
+  }
+  .ledger-paper .entry-form {
+    padding: 12px;
+  }
+  .ledger-paper :is(fieldset, .field, select, input:not([type="checkbox"])) {
+    min-width: 0;
+  }
+  .settlement-bar {
+    padding: 10px;
+  }
+  .receipt-book .settlement-body {
+    padding-inline: 12px;
+  }
+}

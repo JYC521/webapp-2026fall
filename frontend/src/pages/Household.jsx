@@ -261,11 +261,17 @@ export default function Household() {
     }
   }
 
-  if (!data) return <p className={error ? "notice" : "empty"}>{error || "載入中"}</p>;
+  if (!data) {
+    return (
+      <div className="block receipt-book">
+        <p className={error ? "notice" : "empty"}>{error || "載入中"}</p>
+      </div>
+    );
+  }
   const schedules = data["garbage-schedules"];
 
   return (
-    <>
+    <div className="block receipt-book">
       <section className="block" ref={availabilitySection}>
         <div className="block-head">
           <h2 className="block-title">空檔</h2>
@@ -393,6 +399,6 @@ export default function Household() {
           <p>{confirming.message}</p>
         </ConfirmDialog>
       )}
-    </>
+    </div>
   );
 }

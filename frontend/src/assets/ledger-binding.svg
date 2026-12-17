@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="48" viewBox="0 0 36 48">
+  <defs>
+    <linearGradient id="wire" x1="0" x2="1" y1="0" y2=".3">
+      <stop stop-color="#394754"/>
+      <stop offset=".08" stop-color="#c5ccd0"/>
+      <stop offset=".22" stop-color="#748493"/>
+      <stop offset=".45" stop-color="#fffef7"/>
+      <stop offset=".65" stop-color="#b1bdc4"/>
+      <stop offset=".88" stop-color="#596875"/>
+      <stop offset="1" stop-color="#d0d7da"/>
+    </linearGradient>
+    <linearGradient id="hole" x2="0" y2="1">
+      <stop stop-color="#111e2e"/>
+      <stop offset="1" stop-color="#57646c"/>
+    </linearGradient>
+    <g id="loop">
+      <circle cx="23" cy="1" r="5" fill="url(#hole)" stroke="#fff" stroke-width="1.4"/>
+      <g stroke-linecap="round" fill="none">
+        <path d="M3 2Q12-3 23 3" stroke="#2a2017" opacity=".22" stroke-width="4"/>
+        <path d="M3 0Q12-6 23 1" stroke="#344452" stroke-width="4"/>
+        <path d="M3 0Q12-6 23 1" stroke="url(#wire)" stroke-width="3"/>
+      </g>
+    </g>
+  </defs>
+  <use href="#loop" y="17"/>
+  <use href="#loop" y="29"/>
+</svg>

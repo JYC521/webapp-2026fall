@@ -1,0 +1,101 @@
+/* 群組分頁共用點陣底板、暖白收據與撕線。 */
+.receipt-book {
+  --receipt-rule: 1px dashed #b9ad96;
+  --receipt-stock: #fffdf5;
+  background: var(--board-paper);
+}
+.receipt-book > :is(.settlement, .block) {
+  position: relative;
+  border: 0;
+  border-radius: 2px 2px 0 0;
+  background:
+    url("../assets/paper-grain.svg") repeat,
+    linear-gradient(104deg, #e9d6af29, transparent 14%, #fff9 48%, transparent 80%, #e6d3ac24),
+    var(--receipt-stock);
+  box-shadow:
+    inset 0 1px #fff,
+    0 0 3px #49311138,
+    0 0 12px #49311124,
+    0 7px 12px -4px #4931114d;
+}
+/* 鋸齒只畫在紙張下緣，保留按鈕焦點框和蓋章動畫的空間。 */
+.receipt-book > :is(.settlement, .block)::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 4px;
+  background: conic-gradient(from -45deg at 50% 100%, #f9f5e9 90deg, transparent 90deg)
+    center top / 8px 4px repeat-x;
+  filter: drop-shadow(0 1px 1px #49311152);
+  pointer-events: none;
+}
+.receipt-book > :is(.settlement, .block):not(:first-child) {
+  margin-top: 20px;
+}
+.receipt-book > .block {
+  padding: 16px 18px 18px;
+}
+.receipt-book > .block > .block-head {
+  flex-wrap: wrap;
+  margin: 0 -18px 14px;
+  padding: 0 18px 14px;
+  border-bottom: var(--receipt-rule);
+}
+.receipt-book .block-lead,
+.receipt-book .empty,
+.receipt-book .row-meta {
+  color: var(--ink-soft);
+}
+.receipt-book .block .row {
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.receipt-book .block .row-title {
+  font-weight: 600;
+}
+.receipt-book .row.uncovered {
+  margin-inline: -8px;
+  padding: 12px 8px;
+}
+.receipt-book .uncovered-status {
+  color: var(--seal);
+}
+.receipt-book .unread .row-title::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--plate);
+}
+.receipt-book .member-list .inline-form {
+  padding-top: 16px;
+  border-top: var(--receipt-rule);
+}
+.receipt-book .entry-form {
+  background: var(--plate-wash);
+}
+.receipt-book :is(input:not([type="checkbox"]), select, fieldset, .field) {
+  min-width: 0;
+}
+@media (max-width: 540px) {
+  .receipt-book > .block {
+    padding-inline: 12px;
+  }
+  .receipt-book > .block > .block-head {
+    margin-inline: -12px;
+    padding-inline: 12px;
+    gap: 8px;
+  }
+  .receipt-book .block-head button {
+    padding-inline: 10px;
+    font-size: var(--t-label);
+  }
+  .receipt-book .block .row:has(.row-actions:not(:empty)):not(.member-list .row) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .receipt-book .entry-form {
+    padding: 12px;
+  }
+}

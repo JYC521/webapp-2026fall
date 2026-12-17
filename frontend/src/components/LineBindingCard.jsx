@@ -1,3 +1,4 @@
+import Icon from "./ui/Icon";
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";
 import { taipeiStamp } from "../lib/format";
@@ -77,11 +78,14 @@ export default function LineBindingCard() {
   }
 
   return (
-    <section className="block">
+    <section className="block line-card">
       <div className="block-head">
-        <h2 className="block-title">綁定 LINE 通知</h2>
+        <h2 className="block-title"><Icon name="chat" size={22} />綁定 LINE 通知</h2>
         {status && (
-          <span className="block-note">{status.bound ? "已綁定" : "未綁定"}</span>
+          <span className={status.bound ? "line-status bound" : "line-status"}>
+            {status.bound && <Icon name="check" size={14} />}
+            {status.bound ? "已綁定" : "未綁定"}
+          </span>
         )}
       </div>
 

@@ -7,7 +7,7 @@ export default function Notifications() {
   const { groupId, inbox, inboxError, run } = useOutletContext();
 
   return (
-    <>
+    <div className="block receipt-book">
       <LineBindingCard />
       <section className="block">
         <div className="block-head">
@@ -20,7 +20,7 @@ export default function Notifications() {
         {inbox?.items.length > 0 && (
           <ul className="rows">
             {inbox.items.map((item) => (
-              <li className="row" key={item.id}>
+              <li className={item.is_read ? "row" : "row unread"} key={item.id}>
                 <div className="row-main">
                   <span className="row-title">{item.summary}</span>
                   <span className="row-meta">{taipeiStamp(item.created_at)}{item.is_read ? "，已讀" : ""}</span>
@@ -37,6 +37,6 @@ export default function Notifications() {
           </ul>
         )}
       </section>
-    </>
+    </div>
   );
 }

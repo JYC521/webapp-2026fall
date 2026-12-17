@@ -11,6 +11,12 @@ import Join from "./pages/Join";
 import Household from "./pages/Household";
 import Notifications from "./pages/Notifications";
 import "./index.css";
+import "./styles/dashboard.css";
+import "./styles/login.css";
+import "./styles/receipts.css";
+import "./styles/ledger.css";
+import Icon from "./components/ui/Icon";
+import NamePlate from "./components/ui/NamePlate";
 
 export default function App() {
   const [loggedIn, setLoggedIn] = useState(Boolean(getToken()));
@@ -21,9 +27,9 @@ export default function App() {
     <BrowserRouter>
       <div className="page">
         <div className="masthead">
-          <Link className="wordmark" to="/">HouseMate</Link>
-          <span className="whoami">
-            {currentUsername()}
+          <Link className="brand-link" to="/"><NamePlate size="small">HouseMate</NamePlate></Link>
+          <span className="whoami memo">
+            <span>{currentUsername()}</span>
             <button
               className="quiet"
               onClick={() => {
@@ -31,7 +37,7 @@ export default function App() {
                 setLoggedIn(false);
               }}
             >
-              登出
+              <Icon name="logout" size={16} />登出
             </button>
           </span>
         </div>
