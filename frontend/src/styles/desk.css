@@ -41,7 +41,13 @@
 @media (prefers-reduced-motion: no-preference) {
   .desk-light {
     transition: translate 800ms ease-out;
-    animation: desk-daylight 14s ease-in-out infinite alternate;
+    animation: desk-daylight 14s steps(42) infinite alternate;
+  }
+  .desk-scene[data-mode="full"] .desk-light {
+    animation-timing-function: ease-in-out;
+  }
+  .desk-scene[data-pace="slow"] .desk-light {
+    animation-timing-function: steps(14);
   }
 }
 
@@ -148,7 +154,7 @@
     rotate: 10deg;
     aspect-ratio: 472 / 478;
     background-image: url("../assets/desk/note.webp");
-    filter: drop-shadow(2px 3px 2px #45250954) drop-shadow(5px 7px 5px #45250935);
+    filter: drop-shadow(1px 2px 2px #45250960) drop-shadow(5px 8px 6px #4525094d);
   }
 }
 
@@ -165,7 +171,7 @@
 }
 
 .desk-steam,
-.desk-light > span {
+.desk-dust {
   display: none;
 }
 
@@ -185,23 +191,24 @@
 }
 
 @media (min-width: 860px) and (prefers-reduced-motion: no-preference) {
-  /* 微塵沿用窗影的遮罩及視差，只在光束內出現。 */
-  .desk-light > span {
+  /* 粒子獨立在窗框遮罩外，避免每次移動重繪整片日光。 */
+  .desk-dust {
     display: block;
     position: absolute;
+    inset: 0;
+  }
+  .desk-dust span {
+    position: absolute;
+    opacity: 0;
     width: 3px;
     height: 3px;
     border-radius: 50%;
     background: #fffef1;
     box-shadow: 0 0 4px 1px #fffce3bf;
-    animation: desk-drift linear infinite;
   }
-  .desk-light > span:nth-child(even) {
-    animation-direction: reverse;
+  .desk-dust span:nth-child(even) {
     scale: .6;
   }
-
-  /* 蒸氣以杯口為基準，隨杯子縮放及隱藏。 */
   .desk-steam {
     display: block;
     position: absolute;
@@ -209,39 +216,7 @@
     height: 74%;
     left: 12%;
     bottom: 40%;
-    fill: none;
-    stroke: #fffaf0;
-    stroke-width: 6;
-    filter: blur(4px);
-    mask-image: linear-gradient(transparent, black 32% 75%, transparent);
   }
-  .desk-steam path {
-    transform-origin: center;
-    animation: desk-rise 4.6s ease-in-out infinite;
-  }
-  .desk-steam path:nth-child(2) {
-    animation-duration: 5.4s;
-    animation-delay: -3s;
-    stroke-width: 9;
-  }
-  .desk-steam path:last-child {
-    animation-delay: -1.6s;
-  }
-}
-
-@keyframes desk-rise {
-  0% { transform: translateY(42%) scale(.65); opacity: 0; }
-  32% { opacity: .48; }
-  60% { transform: translate(-3%, -6%) scale(1.05); opacity: .28; }
-  100% { transform: translate(9%, -52%) scale(1.4); opacity: 0; }
-}
-
-@keyframes desk-drift {
-  0%, 100% { opacity: 0; }
-  0% { transform: translate(-10px, 40px); }
-  38% { transform: translate(12px, 8px); opacity: .85; }
-  73% { transform: translate(5px, -23px); opacity: .46; }
-  100% { transform: translate(19px, -46px); }
 }
 
 .desk-coffee > img {
@@ -368,7 +343,58 @@ button.desk-lamp:focus-visible {
   .desk-scene[data-lamp]::before { transition: opacity 450ms ease; }
 
 }
+.desk-scene[data-pace="paused"] :is(.desk-light, .desk-plant),
+.desk-scene:is([data-pace="paused"], [data-pace="slow"]) ~ .page .plate-small::after,
+.desk-scene:is([data-pace="paused"], [data-pace="slow"]) ~ .entry-page :is(.apartment *, .caret) {
+  animation-play-state: paused;
+}
+.desk-scene[data-mode="saver"] .desk-plant {
+  pointer-events: none;
+}
+.desk-scene[data-mode="saver"] ~ .page .brand-link .plate-small,
+.desk-scene[data-mode="saver"] ~ .page .plate-small::after {
+  animation: none;
+}
 .desk-scene[data-paused="true"] * {
   animation-play-state: paused;
   transition: none;
+}
+
+.motion-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--plate-deep);
+  font-size: var(--t-label);
+}
+.motion-select select {
+  width: auto;
+  padding: 5px 6px;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.masthead .motion-select {
+  margin-left: auto;
+  padding: 3px 4px 3px 10px;
+  background: var(--paper);
+  border-radius: 5px;
+  box-shadow: var(--paper-shadow);
+}
+.entry-form-card .motion-select {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+}
+@media (max-width: 540px) {
+  .masthead {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .masthead .motion-select {
+    order: 1;
+  }
+  .masthead .whoami {
+    max-width: calc(100% - 165px);
+  }
 }

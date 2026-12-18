@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useMotion } from "../hooks/useMotion";
 
 const TYPE_MS = 110; // 打一個字
 const DELETE_MS = 45; // 刪一個字
@@ -6,11 +7,9 @@ const HOLD_MS = 1800; // 打完停留
 const GAP_MS = 400; // 刪完到下一句
 
 /** 逐字打出一句、停一下、從尾巴逐字刪掉，再換下一句，無限循環。
- *  使用者開了「減少動態效果」就只顯示第一句。 */
+ *  閒置或減少動態效果時保留完整句子。 */
 export default function Typewriter({ phrases, className }) {
-  const [reduced] = useState(
-    () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false
-  );
+  const { pace } = useMotion();
   const [index, setIndex] = useState(0);
   const [length, setLength] = useState(0);
   const [deleting, setDeleting] = useState(false);
@@ -19,7 +18,7 @@ export default function Typewriter({ phrases, className }) {
   const chars = Array.from(phrases[index]);
 
   useEffect(() => {
-    if (reduced) return;
+    if (pace !== "active") return;
     let delay;
     let step;
     if (!deleting && length < chars.length) {
@@ -40,9 +39,9 @@ export default function Typewriter({ phrases, className }) {
     }
     const timer = window.setTimeout(step, delay);
     return () => window.clearTimeout(timer);
-  }, [reduced, deleting, length, chars.length, index, phrases.length]);
+  }, [pace, deleting, length, chars.length, index, phrases.length]);
 
-  if (reduced) return <p className={className}>{phrases[0]}</p>;
+  if (pace !== "active") return <p className={className}>{phrases[index]}</p>;
 
   // 打字或刪除時游標保持實心，停住時才閃爍
   const idle = !deleting && length === chars.length;

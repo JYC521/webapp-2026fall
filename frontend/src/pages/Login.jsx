@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api, saveAuth } from "../lib/api";
 import Apartment from "../components/Apartment";
+import { MotionSelect } from "../components/MotionSettings";
 import Typewriter from "../components/Typewriter";
 import NamePlate from "../components/ui/NamePlate";
 
@@ -95,6 +96,7 @@ export default function Login({ onDone }) {
                 {isRegister ? "已有帳號，改為登入" : "還沒有帳號？建立一個"}
               </button>
             </div>
+            <MotionSelect />
           </form>
         </div>
       </div>

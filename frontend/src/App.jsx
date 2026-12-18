@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom";
 import { clearAuth, currentUsername, getToken } from "./lib/api";
+import { MotionSelect } from "./components/MotionSettings";
 import Login from "./pages/Login";
 import Groups from "./pages/Groups";
 import GroupLayout from "./components/GroupLayout";
@@ -29,6 +30,7 @@ export default function App() {
       <div className="page">
         <div className="masthead">
           <Link className="brand-link" to="/"><NamePlate size="small">HouseMate</NamePlate></Link>
+          <MotionSelect />
           <span className="whoami memo">
             <span>{currentUsername()}</span>
             <button

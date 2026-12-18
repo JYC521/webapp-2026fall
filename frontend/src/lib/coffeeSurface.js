@@ -59,6 +59,7 @@ export function createCoffeeSurface(canvas, image) {
   }
 
   let request, last, remaining = 0, elapsed = 0;
+  let nextDraw, drawInterval;
   function tick(now) {
     elapsed += Math.min(64, now - last);
     last = now;
@@ -68,7 +69,11 @@ export function createCoffeeSurface(canvas, image) {
       elapsed -= step;
     }
     if (!remaining) return stop();
-    render();
+    if (now >= nextDraw) {
+      render();
+      nextDraw += drawInterval;
+      if (nextDraw < now) nextDraw = now + drawInterval;
+    }
     request = requestAnimationFrame(tick);
   }
 
@@ -81,7 +86,9 @@ export function createCoffeeSurface(canvas, image) {
     ctx.clearRect(0, 0, size, size);
   }
 
-  function tap(x, y) {
+  function tap(x, y, fps) {
+    drawInterval = 1000 / fps;
+    nextDraw = performance.now();
     // 點到杯柄或杯墊時，擾動從最近的液面邊緣開始。
     const scale = size / Math.max(1, Math.hypot(x - .5, y - .5) / .41);
     const cx = radius + (x - .5) * scale, cy = radius + (y - .5) * scale;

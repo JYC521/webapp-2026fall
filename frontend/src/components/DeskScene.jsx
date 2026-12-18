@@ -3,57 +3,29 @@ import { deskTime } from "../lib/deskTime";
 import coffee from "../assets/desk/coffee.webp";
 import { createCoffeeSurface, surface } from "../lib/coffeeSurface";
 import DeskTools from "./DeskTools";
+import { CoffeeSteam, Dust } from "./DeskAtmosphere";
+import { useMotion } from "../hooks/useMotion";
 import "../styles/desk.css";
 
-// 固定分布，切換頁面時微塵不會重新定位。
-const motes = Array.from({ length: 28 }, (_, i) => (
-  <span
-    key={i}
-    style={{
-      left: `${7 + (i * 37) % 71}%`,
-      top: `${12 + (i * 29) % 80}%`,
-      animationDuration: `${9 + i % 7}s`,
-      animationDelay: `-${(i * 3.7) % 13}s`,
-    }}
-  />
-));
-
-function CoffeeSteam() {
-  return (
-    <svg className="desk-steam" viewBox="0 0 100 100" focusable="false">
-      <path d="M35 95 C15 72 61 65 35 36 Q21 18 34 0" />
-      <path d="M50 96 C77 67 22 56 53 29 Q67 13 56 0" />
-      <path d="M65 95 C44 76 88 55 66 36 Q50 18 63 0" />
-    </svg>
-  );
-}
-
-function Coffee({ hidden }) {
+function Coffee() {
   const canvas = useRef(null);
   const photo = useRef(null);
   const waves = useRef(null);
+  const { hidden, reduced, mode } = useMotion();
 
   useEffect(() => {
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    const stop = () => waves.current?.stop();
-    motion.addEventListener("change", stop);
-    return () => {
-      motion.removeEventListener("change", stop);
-      stop();
-    };
-  }, []);
-
-  useEffect(() => {
-    if (hidden) waves.current?.stop();
-  }, [hidden]);
+    if (hidden || reduced) waves.current?.stop();
+    return () => waves.current?.stop();
+  }, [hidden, reduced]);
 
   function ripple(e) {
-    if (hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (hidden || reduced) return;
     if (!photo.current.naturalWidth) return;
     waves.current ??= createCoffeeSurface(canvas.current, photo.current);
     const box = canvas.current.getBoundingClientRect();
-    if (e.detail === 0) waves.current?.tap(.5, .5);
-    else waves.current?.tap((e.clientX - box.left) / box.width, (e.clientY - box.top) / box.height);
+    const x = e.detail ? (e.clientX - box.left) / box.width : .5;
+    const y = e.detail ? (e.clientY - box.top) / box.height : .5;
+    waves.current?.tap(x, y, mode === "full" ? 60 : 30);
   }
 
   function stir(e) {
@@ -65,7 +37,7 @@ function Coffee({ hidden }) {
 
   return (
     <button className="desk-coffee" type="button" aria-label="輕點咖啡，泛起漣漪"
-      onClick={ripple} onPointerMove={stir}
+      onClick={ripple} onPointerMove={reduced || mode === "saver" ? undefined : stir}
       onPointerLeave={e => e.currentTarget.style.removeProperty("--wind")}>
       <img src={coffee} alt="" ref={photo} loading="lazy" draggable={false} />
       <canvas className="coffee-surface" ref={canvas} aria-hidden="true" style={{
@@ -74,58 +46,53 @@ function Coffee({ hidden }) {
         width: (surface.width / 516 * 100) + "%",
         height: (surface.height / 526 * 100) + "%",
       }} />
-      <CoffeeSteam />
+      {!reduced && mode !== "saver" && <CoffeeSteam />}
     </button>
   );
 }
 
 const lampKey = "housemate.desk.lamp";
 
-function useDeskTime() {
+function useDeskTime(hidden) {
   const [period, setPeriod] = useState(deskTime);
-  const [hidden, setHidden] = useState(document.hidden);
 
   useEffect(() => {
     let timer;
     function sync() {
-      clearTimeout(timer);
-      setHidden(document.hidden);
-      if (document.hidden) return;
+      if (hidden) return;
       const now = new Date();
       setPeriod(deskTime(now));
       timer = setTimeout(sync, 60000 - now.getSeconds() * 1000 - now.getMilliseconds());
     }
     sync();
-    document.addEventListener("visibilitychange", sync);
-    return () => {
-      clearTimeout(timer);
-      document.removeEventListener("visibilitychange", sync);
-    };
-  }, []);
-  return { period, hidden };
+    return () => clearTimeout(timer);
+  }, [hidden]);
+  return period;
 }
 
-function WindowLight({ hidden }) {
+function WindowLight() {
+  const { mode, pace, reduced } = useMotion();
   const light = useRef(null);
 
   useEffect(() => {
-    if (hidden) return;
+    if (pace !== "active") return;
     const pane = light.current;
     const motion = matchMedia("(min-width: 860px) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
     let frame;
-    let x, y;
+    let x, y, last = 0;
     function paint() {
       frame = null;
+      last = performance.now();
       pane.style.translate = x + "px " + y + "px";
     }
     function shiftLight({ clientX, clientY }) {
       x = (clientX / window.innerWidth - 0.5) * 24;
       y = (clientY / window.innerHeight - 0.5) * 16;
-      if (!frame) frame = requestAnimationFrame(paint);
+      if (!frame) frame = setTimeout(paint, Math.max(0, 1000 / 30 - (performance.now() - last)));
     }
     function stop() {
       window.removeEventListener("pointermove", shiftLight);
-      cancelAnimationFrame(frame);
+      clearTimeout(frame);
       frame = null;
       pane.style.translate = "";
     }
@@ -139,13 +106,19 @@ function WindowLight({ hidden }) {
       motion.removeEventListener("change", syncMotion);
       stop();
     };
-  }, [hidden]);
+  }, [pace]);
 
-  return <div className="desk-light" aria-hidden="true" ref={light}>{motes}</div>;
+  return (
+    <>
+      <div className="desk-light" aria-hidden="true" ref={light} />
+      {!reduced && mode !== "saver" && <Dust />}
+    </>
+  );
 }
 
 export default function DeskScene() {
-  const { period, hidden } = useDeskTime();
+  const { hidden, pace, mode } = useMotion();
+  const period = useDeskTime(hidden);
   const night = period === "evening" || period === "late";
   const [lit, setLit] = useState(() => {
     try { return localStorage.getItem(lampKey) !== "off"; }
@@ -160,11 +133,11 @@ export default function DeskScene() {
 
   return (
     <>
-      <div className="desk-scene" data-period={period} data-paused={hidden}
+      <div className="desk-scene" data-period={period} data-paused={hidden} data-pace={pace} data-mode={mode}
         data-lamp={night ? (lit ? "on" : "off") : undefined}>
-        {!night && <WindowLight hidden={hidden} />}
+        {!night && <WindowLight />}
         <div className="desk-plant" aria-hidden="true" />
-        <Coffee hidden={hidden} />
+        <Coffee />
         <DeskTools />
         <div className="desk-note" />
       </div>
