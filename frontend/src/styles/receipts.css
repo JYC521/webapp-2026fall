@@ -73,6 +73,25 @@
   padding-top: 16px;
   border-top: var(--receipt-rule);
 }
+.delete-group > .block-title {
+  color: var(--seal);
+}
+.delete-group > p {
+  margin: 6px 0 12px;
+  font-size: var(--t-label);
+  color: var(--ink-soft);
+}
+.delete-group > button.quiet {
+  min-height: 38px;
+  padding-inline: 14px;
+}
+.delete-group .check {
+  margin-top: 16px;
+  font-weight: 600;
+}
+.delete-group .notice {
+  color: var(--seal);
+}
 .receipt-book :is(input:not([type="checkbox"]), select, fieldset, .field) {
   min-width: 0;
 }

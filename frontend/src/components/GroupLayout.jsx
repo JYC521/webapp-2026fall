@@ -91,7 +91,7 @@ function GroupView({ groupId }) {
       // A refresh failure should not replace the user's current view or stop notifications.
     }
   }, [fetchGroup, applyGroup]);
-  const { inbox, inboxError, toast } = useGroupInbox(groupId, refreshFromInbox);
+  const { inbox, inboxError, toast, accessLost } = useGroupInbox(groupId, refreshFromInbox);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -126,7 +126,8 @@ function GroupView({ groupId }) {
   );
   const reload = useCallback(() => run(), [run]);
 
-  if (!data || String(data.group.id) !== groupId) {
+  if (accessLost || !data || String(data.group.id) !== groupId) {
+    const message = accessLost ? "群組已刪除，或你已無法存取此群組。" : error;
     return (
       <>
         <Link className="crumb" to="/">
@@ -135,7 +136,7 @@ function GroupView({ groupId }) {
 
         <main className="sheet">
           <div className="block">
-            {error ? <p className="notice">{error}</p> : <Skeleton label="載入群組中" rows={4} />}
+            {message ? <p className="notice" role="alert">{message}</p> : <Skeleton label="載入群組中" rows={4} />}
           </div>
         </main>
       </>
