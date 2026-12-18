@@ -7,9 +7,7 @@
 
 body {
   margin: 0;
-  background:
-    linear-gradient(145deg, #fff6e66b, #fff6e631),
-    var(--brick-wall), #eed5c4;
+  background: #dfb17c;
   color: var(--ink);
   font: 400 var(--t-body) / 1.6 var(--font);
   -webkit-font-smoothing: antialiased;
@@ -56,11 +54,11 @@ a {
   gap: 12px;
   margin-bottom: 28px;
 }
-/* 讓直接覆在磚牆上的文字避開砂漿紋理。 */
+/* 以紙底隔開文字與木紋。 */
 .crumb,
 .house-head .roster,
 .screen-nav {
-  background: rgb(255 253 249 / 96%);
+  background: var(--paper);
   box-shadow: var(--shadow-sm);
   border-radius: var(--radius-sm);
   padding: 5px 12px;
@@ -121,29 +119,39 @@ a {
   margin-bottom: 22px;
 }
 
-/* 分頁：門牌藍粗底線標示目前畫面 */
+/* 帳本索引紙籤，保留滑動的藍色標線。 */
 .screen-nav {
   position: relative;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 26px;
-  padding: 4px 16px 0;
+  gap: 4px 6px;
+  padding: 7px 10px 0;
+  background: url("./assets/paper-grain.svg"), linear-gradient(#efe7d5, #dfd2b8);
+  box-shadow: inset 0 1px #fffc, inset 0 -3px 5px -4px #563c1d80;
   border-radius: var(--radius-md) var(--radius-md) 0 0;
 }
 .screen-nav a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 0 9px;
+  justify-content: center;
+  flex: 1 0 auto;
+  padding: 7px 6px 6px;
+  border-radius: 7px 7px 0 0;
+  background: #fffdf590;
+  box-shadow: 0 -1px 2px #634e2b25;
   border-bottom: 3px solid transparent;
   color: var(--ink-soft);
   font-size: var(--t-body);
   text-decoration: none;
 }
 .screen-nav a:hover {
-  color: var(--ink);
+  background: #fff9e7;
+  color: var(--plate-deep);
 }
 .screen-nav a.active {
+  background: var(--paper);
+  box-shadow: 0 -2px 4px #583f1924, inset 0 1px white;
   color: var(--plate);
   font-weight: 700;
 }
@@ -162,7 +170,8 @@ a {
   min-width: 20px;
   padding: 1px 6px 0;
   border-radius: 10px;
-  background: var(--seal);
+  background: linear-gradient(#bd392d, #942119);
+  box-shadow: inset 0 1px #ffffff59, 0 1px 2px #54272044;
   color: #fff;
   font-size: 12px;
   font-weight: 700;
@@ -173,7 +182,7 @@ a {
 
 /* 一張白紙，分段用留白與一條淡線 */
 .sheet {
-  background: var(--sheet);
+  background: var(--board-paper);
   border: 1px solid var(--rule);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-md);
@@ -326,7 +335,9 @@ a {
   font-weight: 700;
 }
 .balance-row.owe .balance-verb {
-  background: var(--seal-wash);
+  background: url("./assets/paper-grain.svg"), var(--seal-wash);
+  border-left: 3px solid var(--seal);
+  box-shadow: var(--shadow-sm);
   color: var(--seal);
 }
 .balance-name {
@@ -473,19 +484,34 @@ a {
   color: var(--ink-soft);
 }
 
-input,
+input:where(:not([type="checkbox"])),
 select {
   width: 100%;
+  min-width: 0;
   padding: 9px 12px 8px;
-  border: 1px solid var(--rule-strong);
-  border-radius: var(--radius-sm);
-  background: var(--sheet);
+  border: 1px solid #ad9e81;
+  border-radius: 5px;
+  background: var(--paper);
+  box-shadow: inset 1px 2px 4px #62451e18, 0 1px #ffffffba;
   color: var(--ink);
   font: inherit;
+  transition: border-color var(--duration-fast), box-shadow var(--duration-fast);
 }
-input:hover,
-select:hover {
-  border-color: var(--ink-faint);
+:is(input, select):hover:not(:disabled) {
+  border-color: #77674b;
+}
+:is(input, select):focus-visible {
+  border-color: var(--plate);
+  box-shadow: inset 0 -2px var(--plate-wash);
+}
+:is(input, select):disabled {
+  color: var(--ink-soft);
+  background: #eee8d9;
+  cursor: not-allowed;
+}
+input::placeholder {
+  color: #746d60;
+  opacity: 1;
 }
 input[type="date"],
 input[type="datetime-local"],
@@ -524,6 +550,31 @@ a:focus-visible {
   accent-color: var(--plate);
 }
 
+@media (forced-colors: none) {
+  .check input[type="checkbox"] {
+    appearance: none;
+    border: 1px solid #95856b;
+    border-radius: 3px;
+    background: var(--paper);
+    box-shadow: inset 0 1px 2px #45260929;
+    cursor: pointer;
+  }
+  .check input[type="checkbox"]:checked {
+    border-color: var(--plate-deep);
+    background: var(--enamel);
+  }
+  .check input[type="checkbox"]:checked::before {
+    content: "";
+    display: block;
+    width: 5px;
+    height: 10px;
+    margin: 0 auto;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(42deg);
+  }
+}
+
 button {
   transition: background-color var(--duration-fast), color var(--duration-fast);
   padding: 8px var(--space-md) 7px;
@@ -535,20 +586,46 @@ button {
   font-weight: 600;
   cursor: pointer;
 }
-button:hover:not(:disabled) {
-  background: var(--plate-deep);
+/* 只套用到頁面操作，保留桌面物件各自的外觀及拖曳行為。 */
+:where(.entry-page, .page) button:not(:where(.quiet, .ghost, .day-button, .coordination, .agenda-actions button)) {
+  position: relative;
+  background: var(--face, var(--enamel));
+  border-color: var(--edge, #103761);
+  text-shadow: 0 1px 1px #11233d55;
+  box-shadow: inset 0 1px #ffffff57, 0 2px var(--edge, #103761), 1px 4px 5px #39270e33;
 }
-button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+:where(.entry-page, .page) button:not(:where(.quiet, .ghost, .day-button, .coordination, .agenda-actions button))::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid #ffffff80;
+  border-radius: 4px;
+  pointer-events: none;
 }
 button.ghost {
-  background: var(--sheet);
-  color: var(--ink);
-  border-color: var(--rule-strong);
+  background: var(--paper);
+  color: var(--plate-deep);
+  border-color: var(--paper-edge);
+  box-shadow: var(--paper-shadow);
 }
-button.ghost:hover:not(:disabled) {
-  background: var(--tile);
+:where(.entry-page, .page) button:not(.quiet) {
+  transition: filter var(--duration-fast), translate 90ms ease, box-shadow 90ms ease;
+}
+@media (hover: hover) {
+  :where(.entry-page, .page) button:not(.quiet):hover:enabled {
+    filter: brightness(1.1);
+    translate: 0 -1px;
+  }
+}
+:where(.entry-page, .page) button:not(.quiet):active:enabled {
+  translate: 0 1px;
+  box-shadow: inset 0 2px 4px #29190135;
+  filter: brightness(.96);
+}
+button:disabled {
+  opacity: .58;
+  filter: saturate(.4);
+  cursor: not-allowed;
 }
 /* .quiet 同時用在 button 與 react-router 的 Link 上 */
 .quiet,
@@ -578,6 +655,26 @@ button.quiet.danger:hover:not(:disabled) {
   text-decoration-color: rgb(176 42 33 / 35%);
 }
 
+/* 收據和行事曆上的小型操作保留印章外框。 */
+:where(.receipt-book, .expense-details, .line-card) button.quiet {
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: #fffdf583;
+  box-shadow: inset 0 0 0 1px #28578569;
+  font-weight: 600;
+  text-decoration: none;
+}
+:where(.receipt-book, .expense-details, .line-card) button.quiet.danger {
+  box-shadow: inset 0 0 0 1px #b02a216e;
+}
+:where(.receipt-book, .expense-details, .line-card) button.quiet:hover:enabled {
+  background: var(--plate-wash);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+:where(.receipt-book, .expense-details, .line-card) button.quiet.danger:hover:enabled {
+  background: var(--seal-wash);
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -603,7 +700,9 @@ button.quiet.danger:hover:not(:disabled) {
   margin: 12px 0 0;
   padding: 10px 14px;
   border-radius: var(--radius-sm);
-  background: var(--seal-wash);
+  background: url("./assets/paper-grain.svg"), var(--seal-wash);
+  border-left: 3px solid var(--seal);
+  box-shadow: var(--shadow-sm);
   color: var(--seal);
   font-size: var(--t-label);
 }
@@ -613,16 +712,13 @@ button.quiet.danger:hover:not(:disabled) {
 .entry-form {
   margin-bottom: 22px;
   padding: 20px 22px;
-  border-radius: 12px;
-  background: var(--tile);
+  border-radius: 4px;
+  background: url("./assets/paper-grain.svg"), linear-gradient(110deg, #e5eef6, #f3f7fa);
+  box-shadow: inset 0 0 0 1px #abbfd1, 1px 3px 5px #39270e20;
 }
 .entry-form h3 {
   margin-bottom: 16px;
   font-size: var(--t-body);
-}
-.entry-form input,
-.entry-form select {
-  border-color: var(--rule-strong);
 }
 .entry-form .actions {
   margin-top: 6px;
@@ -654,7 +750,12 @@ fieldset > .check + .check {
   gap: 12px;
   min-height: 40px;
 }
+.split-row .check {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .split-amount {
+  flex: none;
   width: 104px;
   text-align: right;
   font-weight: 600;
@@ -668,6 +769,9 @@ fieldset > .check + .check {
   font-size: var(--t-label);
   color: var(--ink-soft);
 }
+.split-status button {
+  flex: none;
+}
 .split-status.short {
   color: var(--seal);
 }
@@ -678,14 +782,22 @@ fieldset > .check + .check {
   width: min(92vw, 420px);
   padding: 26px 26px 22px;
   border: 0;
-  border-radius: 14px;
+  border-radius: 6px;
   color: var(--ink);
-  background: var(--sheet);
+  background: var(--paper);
+  box-shadow: inset 0 5px var(--accent, var(--plate)), 0 2px #d4c7af, 0 4px #fff9ec, 6px 18px 44px #21150666;
+}
+.confirm-dialog[data-danger="true"] {
+  --accent: var(--seal);
+  --face: linear-gradient(165deg, #c74937, var(--seal) 50%, #851d17);
+  --edge: #701c15;
 }
 .confirm-dialog::backdrop {
-  background: rgb(20 30 45 / 40%);
+  background: rgb(32 26 20 / 46%);
+  backdrop-filter: blur(2px);
 }
 .confirm-dialog h2 {
+  color: var(--accent, var(--plate-deep));
   margin-bottom: 10px;
   font-size: 20px;
 }
@@ -694,6 +806,8 @@ fieldset > .check + .check {
   color: var(--ink-soft);
 }
 .confirm-dialog .actions {
+  border-top: 1px dashed var(--paper-edge);
+  padding-top: 16px;
   justify-content: flex-end;
   margin-top: 22px;
 }
@@ -715,9 +829,9 @@ fieldset > .check + .check {
   max-width: min(420px, calc(100vw - 32px));
   padding: 12px 18px;
   border-radius: 10px;
-  background: var(--plate);
+  background: var(--enamel);
   color: #fff;
-  box-shadow: 0 6px 20px rgb(20 40 70 / 22%);
+  box-shadow: inset 0 0 0 3px var(--plate-deep), inset 0 0 0 4px #ffffff9c, var(--shadow-md);
   animation: toast-in var(--duration-normal) ease-out;
 }
 .inbox-toast p {
@@ -773,6 +887,14 @@ fieldset > .check + .check {
   .masthead {
     margin-bottom: 20px;
   }
+  .split-status {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .split-status button {
+    margin-left: auto;
+    min-height: 36px;
+  }
   .grid-2 {
     grid-template-columns: 1fr;
   }
@@ -783,9 +905,13 @@ fieldset > .check + .check {
     padding: 18px 16px;
   }
   .screen-nav {
-    gap: 2px 12px;
-    justify-content: space-between;
-    padding-inline: 12px;
+    gap: 3px;
+    padding-inline: 5px;
+  }
+  .screen-nav a {
+    font-size: var(--t-label);
+    padding-inline: 2px;
+    gap: 3px;
   }
   .balance-row .figure {
     font-size: 26px;

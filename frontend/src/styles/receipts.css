@@ -73,9 +73,6 @@
   padding-top: 16px;
   border-top: var(--receipt-rule);
 }
-.receipt-book .entry-form {
-  background: var(--plate-wash);
-}
 .receipt-book :is(input:not([type="checkbox"]), select, fieldset, .field) {
   min-width: 0;
 }

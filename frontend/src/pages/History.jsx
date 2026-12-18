@@ -154,7 +154,7 @@ export default function History() {
       )}
       {undoId !== null && (
         <ConfirmDialog
-          title="復原這次結算"
+          danger title="復原這次結算"
           onCancel={() => setUndoId(null)}
           onConfirm={() => {
             const id = undoId;

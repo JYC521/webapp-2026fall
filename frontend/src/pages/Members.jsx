@@ -95,7 +95,7 @@ export default function Members() {
 
         {/* 移出後對方要重新被邀請才能回來，先確認 */}
         {removing && (
-          <ConfirmDialog title="移出群組" onCancel={() => setRemoving(null)} onConfirm={remove}>
+          <ConfirmDialog danger title="移出群組" onCancel={() => setRemoving(null)} onConfirm={remove}>
             <p>確定要把 {removing.username} 移出群組嗎？</p>
             <p>對方將無法再看到這個群組，需要重新邀請。</p>
           </ConfirmDialog>

@@ -263,7 +263,7 @@ export default function Household() {
 
   function remove(kind, row) {
     setConfirming({
-      title: "確認刪除", message: "確定刪除這筆資料？",
+      danger: true, title: "確認刪除", message: "確定刪除這筆資料？",
       action: () => mutate(`${kind}/${row.id}`, "DELETE"),
     });
   }
@@ -336,7 +336,7 @@ export default function Household() {
       {!all && <AvailabilityGrid day={day} events={daily} members={group.members} />}
       {error && <p className="notice household-error" role="alert">{error}</p>}
       {confirming && (
-        <ConfirmDialog title={confirming.title} onCancel={() => setConfirming(null)}
+        <ConfirmDialog danger={confirming.danger} title={confirming.title} onCancel={() => setConfirming(null)}
           onConfirm={() => {
             const { action } = confirming;
             setConfirming(null);

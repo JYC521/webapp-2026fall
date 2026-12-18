@@ -155,10 +155,8 @@
   color: #008642;
 }
 .line-card button:not(.quiet) {
-  background: #00783d;
-}
-.line-card button:not(.quiet):hover:not(:disabled) {
-  background: #005c30;
+  --face: linear-gradient(165deg, #158553, #00683b 65%, #005c30);
+  --edge: #064729;
 }
 
 /* 群組近況 */

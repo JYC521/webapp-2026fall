@@ -239,7 +239,7 @@ export default function Ledger() {
         )}
       </section>
       {deleting && (
-        <ConfirmDialog title="刪除支出" onCancel={() => setDeleting(null)} onConfirm={deleteExpense}>
+        <ConfirmDialog danger title="刪除支出" onCancel={() => setDeleting(null)} onConfirm={deleteExpense}>
           <p>確定刪除「{deleting.description}」{money(deleting.amount)}？刪除後無法復原。</p>
         </ConfirmDialog>
       )}

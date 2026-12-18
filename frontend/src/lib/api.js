@@ -15,7 +15,7 @@ export function saveAuth({ token, user_id, username }) {
 }
 
 export function clearAuth() {
-  localStorage.clear();
+  for (const key of ["token", "user_id", "username"]) localStorage.removeItem(key);
 }
 
 export function currentUsername() {

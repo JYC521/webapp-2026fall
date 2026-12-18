@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-export default function ConfirmDialog({ title, children, onCancel, onConfirm }) {
+export default function ConfirmDialog({ title, children, onCancel, onConfirm, danger = false }) {
   const dialog = useRef(null);
 
   useEffect(() => {
@@ -12,7 +12,7 @@ export default function ConfirmDialog({ title, children, onCancel, onConfirm }) 
   return (
     <dialog
       ref={dialog}
-      className="confirm-dialog"
+      className="confirm-dialog" data-danger={danger}
       aria-labelledby="confirm-title"
       onCancel={(event) => {
         event.preventDefault();

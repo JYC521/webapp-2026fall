@@ -31,8 +31,7 @@
 .confirm-dialog p {
   overflow-wrap: anywhere;
 }
-.ledger-paper .subledger,
-.ledger-paper .entry-form {
+.ledger-paper .subledger {
   background: #e1ecf7b8;
 }
 .ledger-paper .block-head {
@@ -103,7 +102,7 @@
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 14px;
-  background: var(--plate-deep);
+  background: var(--enamel);
   color: white;
   padding: 10px 14px;
   border-radius: var(--radius-md);
@@ -122,11 +121,10 @@
   text-decoration-color: #ffffff80;
 }
 .settlement-bar button:not(.quiet) {
-  background: var(--marker-wash);
+  --face: linear-gradient(#fff6cf, #ffdf83);
+  --edge: #ac792c;
   color: var(--plate-deep);
-}
-.settlement-bar button:not(.quiet):hover:not(:disabled) {
-  background: #ffdf83;
+  text-shadow: none;
 }
 .settlement-bar button:focus-visible {
   outline-color: white;

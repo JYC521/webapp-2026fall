@@ -1,0 +1,374 @@
+/* 內容維持在桌面前方，登入頁的兩側留白可直接操作物件。 */
+.page, .entry-card {
+  position: relative;
+}
+.desk-scene button {
+  padding: 0;
+  border: 0;
+  pointer-events: auto;
+  background-color: transparent;
+}
+.desk-scene button:hover:not(:disabled) {
+  background-color: transparent;
+}
+.desk-tools, .desk-reset, .desk-coffee {
+  display: none;
+}
+
+.desk-scene {
+  --margin: max(0px, 50vw - 360px);
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    linear-gradient(135deg, #fff7e65c, #ffebd333 55%, #542f111f),
+    url("../assets/honey-oak.webp") center / cover no-repeat;
+}
+
+/* 兩組交錯的窗框遮罩，讓同一片日光透出木紋。 */
+.desk-light {
+  position: absolute;
+  inset: -8%;
+  background: linear-gradient(135deg, #fff8dba8, #fff3ce52 55%, transparent 82%);
+  mask-image:
+    linear-gradient(115deg, black 22%, transparent 24% 25%, black 27% 58%, transparent 61%),
+    linear-gradient(165deg, black 32%, transparent 35% 36%, black 39% 69%, transparent 72%);
+  mask-composite: intersect;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .desk-light {
+    transition: translate 800ms ease-out;
+    animation: desk-daylight 14s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes desk-daylight {
+  from { opacity: .62; }
+  to { opacity: .95; }
+}
+
+/* 保留內容區兩側的空間，窄桌面只讓葉尖探入。 */
+.desk-scene:has(~ .page .dashboard) {
+  --margin: max(0px, 50vw - 520px);
+}
+.desk-scene:has(~ .entry-page) {
+  --margin: max(0px, 50vw - 480px);
+}
+.desk-plant {
+  position: absolute;
+  width: clamp(94px, calc(var(--margin) + 94px), min(390px, 56vh));
+  left: -76px;
+  top: -64px;
+  background: url("../assets/desk/plant.webp") center / contain no-repeat;
+  aspect-ratio: 610 / 588;
+  filter: drop-shadow(9px 14px 9px #40260757);
+}
+
+@media (max-width: 859px) {
+  .desk-plant {
+    width: 168px;
+    top: -126px;
+    left: -96px;
+  }
+}
+
+@media (min-width: 860px) {
+  .desk-scene {
+    --space: min(var(--margin), 340px, 45vh);
+  }
+  .desk-tools, .desk-reset, .desk-coffee {
+    display: block;
+    position: absolute;
+  }
+  .desk-scene button.desk-coffee, .desk-scene .desk-tools button, .desk-note {
+    position: absolute;
+    background: center / contain no-repeat;
+  }
+  .desk-scene button.desk-coffee {
+    border-radius: 50%;
+    width: min(190px, 27vh, calc(var(--space) * .94));
+    right: min(6vw, var(--space) * .06);
+    top: 5%;
+    aspect-ratio: 516 / 526;
+    filter: drop-shadow(2px 3px 2px #35170366) drop-shadow(7px 10px 8px #4b290b52);
+  }
+  .desk-tools {
+    width: calc(var(--margin) - 10px);
+  }
+  .desk-tools.right {
+    right: 5px;
+    top: min(34vh, 5vh + 212px);
+    bottom: min(30vh, 3vh + 206px);
+  }
+  .desk-tools.left {
+    left: 5px;
+    top: min(50vh, 332px);
+    bottom: 54px;
+  }
+  .desk-tools button {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    filter: drop-shadow(1px 2px 2px #42240c77);
+  }
+  .desk-tools button:active {
+    cursor: grabbing;
+    z-index: 1;
+    filter: drop-shadow(3px 6px 4px #42240c80);
+  }
+  .desk-scene .desk-tools .desk-pencil {
+    aspect-ratio: 9;
+    background-image: url("../assets/desk/pencil.webp");
+  }
+  .desk-scene .desk-tools .desk-clip {
+    aspect-ratio: 240 / 78;
+    background-image: url("../assets/desk/clip.webp");
+  }
+  .desk-scene .desk-reset {
+    left: min(50px, var(--margin) / 2);
+    transform: translateX(-50%);
+    bottom: 10px;
+    width: min(84px, var(--margin) - 6px);
+    padding: 6px 0;
+    background: var(--board-paper);
+    box-shadow: var(--shadow-sm);
+    color: var(--plate);
+    font-size: 13px;
+  }
+  .desk-scene .desk-reset:hover:not(:disabled) {
+    background: var(--plate-wash);
+  }
+  .desk-note {
+    width: min(176px, 24vh, var(--space) * .92);
+    bottom: 3%;
+    right: calc(var(--space) * .08);
+    rotate: 10deg;
+    aspect-ratio: 472 / 478;
+    background-image: url("../assets/desk/note.webp");
+    filter: drop-shadow(2px 3px 2px #45250954) drop-shadow(5px 7px 5px #45250935);
+  }
+}
+
+/* 兩側不足 70px 時收起文具，避免縮成難以辨識的小圖。 */
+@media (max-width: 1099px) {
+  .desk-scene:has(~ .entry-page) > :is(.desk-coffee, .desk-tools, .desk-reset, .desk-note) {
+    display: none;
+  }
+}
+@media (max-width: 1179px) {
+  .desk-scene:has(~ .page .dashboard) > :is(.desk-coffee, .desk-tools, .desk-reset, .desk-note) {
+    display: none;
+  }
+}
+
+.desk-steam,
+.desk-light > span {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .desk-plant {
+    transform-origin: 48% 54%;
+    animation: desk-breeze 11s ease-in-out infinite;
+  }
+}
+
+@keyframes desk-breeze {
+  0%, 100% { transform: rotate(-.6deg); }
+  27% { transform: rotate(1.4deg) skewX(-.8deg); }
+  46% { transform: rotate(.2deg); }
+  63% { transform: rotate(.8deg) skewX(-.4deg); }
+  85% { transform: rotate(-1deg) skewX(.5deg); }
+}
+
+@media (min-width: 860px) and (prefers-reduced-motion: no-preference) {
+  /* 微塵沿用窗影的遮罩及視差，只在光束內出現。 */
+  .desk-light > span {
+    display: block;
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #fffef1;
+    box-shadow: 0 0 4px 1px #fffce3bf;
+    animation: desk-drift linear infinite;
+  }
+  .desk-light > span:nth-child(even) {
+    animation-direction: reverse;
+    scale: .6;
+  }
+
+  /* 蒸氣以杯口為基準，隨杯子縮放及隱藏。 */
+  .desk-steam {
+    display: block;
+    position: absolute;
+    width: 74%;
+    height: 74%;
+    left: 12%;
+    bottom: 40%;
+    fill: none;
+    stroke: #fffaf0;
+    stroke-width: 6;
+    filter: blur(4px);
+    mask-image: linear-gradient(transparent, black 32% 75%, transparent);
+  }
+  .desk-steam path {
+    transform-origin: center;
+    animation: desk-rise 4.6s ease-in-out infinite;
+  }
+  .desk-steam path:nth-child(2) {
+    animation-duration: 5.4s;
+    animation-delay: -3s;
+    stroke-width: 9;
+  }
+  .desk-steam path:last-child {
+    animation-delay: -1.6s;
+  }
+}
+
+@keyframes desk-rise {
+  0% { transform: translateY(42%) scale(.65); opacity: 0; }
+  32% { opacity: .48; }
+  60% { transform: translate(-3%, -6%) scale(1.05); opacity: .28; }
+  100% { transform: translate(9%, -52%) scale(1.4); opacity: 0; }
+}
+
+@keyframes desk-drift {
+  0%, 100% { opacity: 0; }
+  0% { transform: translate(-10px, 40px); }
+  38% { transform: translate(12px, 8px); opacity: .85; }
+  73% { transform: translate(5px, -23px); opacity: .46; }
+  100% { transform: translate(19px, -46px); }
+}
+
+.desk-coffee > img {
+  display: block;
+  width: 100%;
+}
+.coffee-surface {
+  position: absolute;
+  border-radius: 50%;
+}
+.desk-coffee > * {
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .desk-steam {
+    transform-origin: 50% 88%;
+    rotate: var(--wind, 0deg);
+    transition: rotate 480ms ease-out;
+  }
+  .desk-tools button:not(:active) {
+    transition: left 230ms ease-out, top 230ms ease-out, transform 240ms ease-out,
+      width 240ms ease-out, filter 180ms ease-out;
+  }
+  .desk-plant {
+    pointer-events: auto;
+    transition: rotate 900ms cubic-bezier(.2, 1.8, .4, 1), translate 800ms ease-out;
+  }
+  .desk-plant:is(:hover, :active) {
+    rotate: -9deg;
+    translate: -5% -3%;
+    transition-duration: 340ms;
+  }
+}
+
+/* 只替桌面物件調色，紙張和表單保留原本的對比。 */
+.desk-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.desk-scene[data-period="morning"]::after {
+  background: linear-gradient(125deg, #fff1a938, #ffa44714 65%, #83441e24);
+}
+.desk-scene[data-period="sunset"]::after {
+  background: linear-gradient(155deg, #ffb43c55, #e467233d 48%, #5023367a);
+}
+.desk-scene[data-period="sunset"] .desk-light {
+  rotate: -8deg;
+}
+.desk-scene[data-lamp] {
+  --shade: #10162b99;
+  --spill: #20193488;
+}
+.desk-scene[data-period="late"] {
+  --shade: #0c1326bc;
+  --spill: #11152eaa;
+}
+.desk-scene[data-lamp]::after {
+  background: var(--shade);
+}
+.desk-scene[data-lamp]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(ellipse 64% 96% at 94% 5%, #ffe597ef, #ffae4b80 36%, transparent 94%);
+
+}
+.desk-scene[data-lamp="on"]::before {
+  opacity: 1;
+}
+.desk-scene[data-lamp="on"]::after {
+  background: radial-gradient(ellipse 62% 98% at 94% 6%, #ffba5312 10%, var(--spill) 90%);
+}
+.desk-scene[data-lamp] .desk-reset {
+  z-index: 4;
+}
+.desk-scene[data-lamp] button.desk-coffee {
+  top: min(15vh, 134px);
+  width: min(172px, 20vh, var(--space) * .87);
+  right: min(8vw, var(--space) * .12);
+}
+.desk-scene[data-lamp] .desk-tools.right {
+  top: min(38vh, 320px);
+}
+button.desk-lamp,
+button.desk-lamp:hover:not(:disabled) {
+  position: fixed;
+  width: clamp(68px, 17vh, 152px);
+  aspect-ratio: 1;
+  top: 0;
+  right: 0;
+  transform: translate(22%, -24%);
+  border-radius: 50%;
+  padding: 0;
+  border: 0;
+  background: url("../assets/desk/lamp.webp") center / contain no-repeat;
+  filter: drop-shadow(-4px 7px 7px #09091473);
+}
+button.desk-lamp[aria-pressed="true"] {
+  box-shadow: -7px 9px 30px #ffbc5099;
+}
+button.desk-lamp:focus-visible {
+  outline: 3px solid #fff2ac;
+}
+
+/* 留白不足時把開關排在頁首，隨頁面捲動。 */
+@media (max-width: 1279px) {
+  button.desk-lamp,
+  button.desk-lamp:hover:not(:disabled) {
+    width: 78px;
+    position: absolute;
+    z-index: 1;
+    transform: translateY(-24%);
+    right: 6px;
+  }
+  .desk-lamp ~ :is(.page, .entry-page) {
+    padding-top: 68px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .desk-scene[data-lamp]::before { transition: opacity 450ms ease; }
+
+}
+.desk-scene[data-paused="true"] * {
+  animation-play-state: paused;
+  transition: none;
+}

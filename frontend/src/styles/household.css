@@ -43,8 +43,10 @@
   grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 .week-days .day-button {
-  background: #ffffff99;
-  border: 1px solid #ddd7c8;
+  background: var(--paper);
+  border: 1px solid #d8ceb7;
+  box-shadow: var(--paper-shadow);
+  border-radius: 5px;
   display: grid;
   justify-items: center;
   padding: 6px 0 8px;
@@ -61,7 +63,8 @@
 }
 .day-button[aria-pressed="true"],
 .week-days .day-button:hover:not(:disabled) {
-  background: var(--plate);
+  background: var(--enamel);
+  box-shadow: inset 0 1px #ffffff66, inset 0 0 0 3px #ffffff29, 0 2px var(--plate-deep);
   color: white;
   border-color: var(--plate);
   --truck: #ffdb80;
@@ -94,7 +97,8 @@
 button.coordination {
   width: 100%;
   margin-top: 14px;
-  background: var(--seal-wash);
+  background: url("../assets/paper-grain.svg"), var(--seal-wash);
+  border: 1px dashed #bc655b;
   color: var(--seal);
   font-size: var(--t-label);
 }
@@ -106,7 +110,9 @@ button.coordination {
   margin-bottom: 16px;
 }
 .agenda-actions button {
-  background: var(--plate-wash);
+  background: var(--paper);
+  border-color: var(--paper-edge);
+  box-shadow: var(--paper-shadow);
   color: var(--plate-deep);
   font-size: var(--t-label);
   padding: 7px 12px;
@@ -164,7 +170,8 @@ button.coordination {
   overflow-wrap: anywhere;
 }
 .uncovered .event-content {
-  background: var(--seal-wash);
+  background: url("../assets/paper-grain.svg"), var(--seal-wash);
+  border: 1px dashed #bc655b;
 }
 .event-kind {
   color: var(--event-color);

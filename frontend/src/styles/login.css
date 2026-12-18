@@ -6,7 +6,6 @@
   min-height: 100vh;
   min-height: 100dvh;
   padding: 40px 24px;
-  background: linear-gradient(145deg, #fff6e646, #4a1e111a), var(--brick-wall), #dfaa90;
 }
 .entry-card {
   display: grid;
@@ -17,7 +16,7 @@
   border-radius: var(--radius-lg);
   overflow: hidden;
   background: var(--sheet);
-  box-shadow: 0 24px 60px rgb(10 25 50 / 28%);
+  box-shadow: var(--shadow-md), 12px 22px 48px #48260735;
 }
 
 .entry-hero {
