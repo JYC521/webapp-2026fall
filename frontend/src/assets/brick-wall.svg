@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="160" viewBox="0 0 360 160">
+  <defs>
+    <linearGradient id="edge" x2="0" y2="1">
+      <stop stop-color="#fff" stop-opacity=".68"/>
+      <stop offset=".07" stop-color="#fff" stop-opacity=".14"/>
+      <stop offset=".88" stop-color="#763c27" stop-opacity=".03"/>
+      <stop offset="1" stop-color="#763c27" stop-opacity=".24"/>
+    </linearGradient>
+    <g id="brick">
+      <rect x="1" y="1" width="118" height="38" rx="3"/>
+      <rect x="1" y="1" width="118" height="38" rx="3" fill="url(#edge)"/>
+    </g>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency=".45" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+  </defs>
+  <rect width="360" height="160" fill="#f5e6d6"/>
+  <use href="#brick" fill="#dfa488"/>
+  <use href="#brick" x="120" fill="#d5967a"/>
+  <use href="#brick" x="240" fill="#dda186"/>
+  <g transform="translate(0 40)" fill="#d99d81">
+    <use href="#brick" x="-60"/>
+    <use href="#brick" x="60" fill="#e3ab90"/>
+    <use href="#brick" x="180" fill="#d7997f"/>
+    <use href="#brick" x="300"/>
+  </g>
+  <g transform="translate(0 80)">
+    <use href="#brick" fill="#d49377"/>
+    <use href="#brick" x="120" fill="#dda186"/>
+    <use href="#brick" x="240" fill="#e1a88d"/>
+  </g>
+  <g transform="translate(0 120)" fill="#e2a688">
+    <use href="#brick" x="-60"/>
+    <use href="#brick" x="60" fill="#d99f84"/>
+    <use href="#brick" x="180" fill="#d59579"/>
+    <use href="#brick" x="300"/>
+  </g>
+  <rect width="360" height="160" filter="url(#grain)" opacity=".22"/>
+</svg>

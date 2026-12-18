@@ -1,0 +1,51 @@
+# VM 部署用：只拉 Docker Hub 上已 build 好的映像檔，不在 VM 上 build。
+# 用法（在 VM 的 ~/housemate）：docker compose -f docker-compose.prod.yml pull && docker compose -f docker-compose.prod.yml up -d
+# 需要同目錄的 .env 設定 SECRET_KEY。網站只綁 127.0.0.1，對外請用 Cloudflare Tunnel 或反向代理。
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_DB: housemate
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "housemate"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  backend:
+    image: cyh032508/housemate-backend:v1
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres@db:5432/housemate
+      HOUSEMATE_SEED_DEMO: "${HOUSEMATE_SEED_DEMO:-1}"
+      SECRET_KEY: "${SECRET_KEY:?請在 .env 設定 SECRET_KEY}"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8001/openapi.json', timeout=3).close()"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  frontend:
+    image: cyh032508/housemate-frontend:v1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${HOUSEMATE_WEB_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+        restart: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

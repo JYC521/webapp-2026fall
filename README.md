@@ -155,51 +155,51 @@ TEST_DATABASE_URL="$(grep '^TEST_DATABASE_URL=' .env.neon | cut -d= -f2-)" .venv
 範本：專案根目錄的 `.env.example`（Docker Compose 用）與 `backend/.env.neon.example`
 （雲端資料庫用）。複製後的 `.env`、`.env.neon` 含密碼或個人設定，已被 `.gitignore` 排除。
 
-| 變數                     | 用在                   | 預設                                                      | 說明                                                   |
-| ------------------------ | ---------------------- | --------------------------------------------------------- | ------------------------------------------------------ |
-| `DATABASE_URL`         | 後端                   | `postgresql+psycopg://postgres@127.0.0.1:5432/housemate` | 應用程式資料庫。雲端要用直連端點，SSE 需要 `LISTEN`   |
-| `SECRET_KEY`           | 後端                   | 開發用預設值                                              | JWT 簽章密鑰，對外部署一定要設定                       |
-| `TEST_DATABASE_URL`    | `test_api.py`        | `.../housemate_test`（本機）                             | 測試用資料庫，執行時會被清空                           |
-| `HOUSEMATE_SEED_DEMO`  | Compose 後端容器       | `1`                                                     | 空資料庫首次啟動時是否載入示範資料                     |
-| `HOUSEMATE_WEB_PORT`   | Compose                | `8080`                                                  | 網站對主機開放的埠                                     |
-| `HOUSEMATE_DB_PORT`    | Compose                | `5432`                                                  | PostgreSQL 對主機開放的埠                              |
-| `HOUSEMATE_API_TARGET` | Vite 開發伺服器        | `http://127.0.0.1:8001`                                 | 前端 `/api` 代理的目標                                 |
+| 變數                     | 用在             | 預設                                                       | 說明                                                  |
+| ------------------------ | ---------------- | ---------------------------------------------------------- | ----------------------------------------------------- |
+| `DATABASE_URL`         | 後端             | `postgresql+psycopg://postgres@127.0.0.1:5432/housemate` | 應用程式資料庫。雲端要用直連端點，SSE 需要 `LISTEN` |
+| `SECRET_KEY`           | 後端             | 開發用預設值                                               | JWT 簽章密鑰，對外部署一定要設定                      |
+| `TEST_DATABASE_URL`    | `test_api.py`  | `.../housemate_test`（本機）                             | 測試用資料庫，執行時會被清空                          |
+| `HOUSEMATE_SEED_DEMO`  | Compose 後端容器 | `1`                                                      | 空資料庫首次啟動時是否載入示範資料                    |
+| `HOUSEMATE_WEB_PORT`   | Compose          | `8080`                                                   | 網站對主機開放的埠                                    |
+| `HOUSEMATE_DB_PORT`    | Compose          | `5432`                                                   | PostgreSQL 對主機開放的埠                             |
+| `HOUSEMATE_API_TARGET` | Vite 開發伺服器  | `http://127.0.0.1:8001`                                  | 前端 `/api` 代理的目標                              |
 
 ## 檔案
 
-| 檔案                             | 做什麼                                     |
-| -------------------------------- | ------------------------------------------ |
-| `backend/split.py`             | 平分、餘數規則、誰欠誰多少。核心邏輯都在這 |
-| `backend/models.py`            | 資料表                                     |
-| `backend/auth.py`              | 密碼雜湊 (bcrypt) 與 JWT                   |
-| `backend/main.py`              | API 路由                                   |
-| `backend/household.py`         | 空檔、垃圾車時間、家務 API                 |
-| `backend/notifications.py`     | 站內通知、繳款提醒、無人車班通知、標記已讀 |
-| `backend/inbox_stream.py`      | PostgreSQL `LISTEN` → SSE，推送群組變更    |
-| `backend/group_access.py`      | 成員、管理員、啟用狀態的權限檢查           |
-| `backend/seed.py`              | 示範資料                                   |
-| `frontend/src/lib/api.js`          | 呼叫後端的包裝                             |
-| `frontend/src/components/GroupLayout.jsx` | 群組五個分頁共用的外框，資料在這裡載一次   |
-| `frontend/src/hooks/useGroupInbox.js`| 訂閱 SSE，收到變更時重新載入               |
-| `frontend/src/pages/Ledger.jsx`      | 帳本：快到期與待付款 + 結餘 + 未結項目     |
-| `frontend/src/pages/History.jsx`     | 結算紀錄（含每次涵蓋的項目）               |
-| `frontend/src/pages/Members.jsx`     | 成員管理、產生邀請連結                     |
-| `frontend/src/pages/Household.jsx`   | 空檔、垃圾車時間、家務與輪值               |
-| `frontend/src/pages/Notifications.jsx`| 站內通知列表                              |
-| `frontend/src/components/ConfirmDialog.jsx`| 刪除、移出等操作的確認對話框              |
-| `frontend/src/pages/Join.jsx`        | 開啟邀請連結後加入群組                     |
+| 檔案                                          | 做什麼                                     |
+| --------------------------------------------- | ------------------------------------------ |
+| `backend/split.py`                          | 平分、餘數規則、誰欠誰多少。核心邏輯都在這 |
+| `backend/models.py`                         | 資料表                                     |
+| `backend/auth.py`                           | 密碼雜湊 (bcrypt) 與 JWT                   |
+| `backend/main.py`                           | API 路由                                   |
+| `backend/household.py`                      | 空檔、垃圾車時間、家務 API                 |
+| `backend/notifications.py`                  | 站內通知、繳款提醒、無人車班通知、標記已讀 |
+| `backend/inbox_stream.py`                   | PostgreSQL `LISTEN` → SSE，推送群組變更 |
+| `backend/group_access.py`                   | 成員、管理員、啟用狀態的權限檢查           |
+| `backend/seed.py`                           | 示範資料                                   |
+| `frontend/src/lib/api.js`                   | 呼叫後端的包裝                             |
+| `frontend/src/components/GroupLayout.jsx`   | 群組五個分頁共用的外框，資料在這裡載一次   |
+| `frontend/src/hooks/useGroupInbox.js`       | 訂閱 SSE，收到變更時重新載入               |
+| `frontend/src/pages/Ledger.jsx`             | 帳本：快到期與待付款 + 結餘 + 未結項目     |
+| `frontend/src/pages/History.jsx`            | 結算紀錄（含每次涵蓋的項目）               |
+| `frontend/src/pages/Members.jsx`            | 成員管理、產生邀請連結                     |
+| `frontend/src/pages/Household.jsx`          | 空檔、垃圾車時間、家務與輪值               |
+| `frontend/src/pages/Notifications.jsx`      | 站內通知列表                               |
+| `frontend/src/components/ConfirmDialog.jsx` | 刪除、移出等操作的確認對話框               |
+| `frontend/src/pages/Join.jsx`               | 開啟邀請連結後加入群組                     |
 
 ## 畫面
 
-| 網址                     | 內容                                                 |
-| ------------------------ | ---------------------------------------------------- |
-| `/`                    | 群組列表                                             |
-| `/g/:id`               | 帳本：快到期與待付款、結餘、未結項目、結算           |
-| `/g/:id/history`       | 結算紀錄：誰付誰多少、涵蓋哪些項目、復原             |
-| `/g/:id/members`       | 成員：停用／啟用、移出群組、產生邀請連結             |
+| 網址                     | 內容                                                   |
+| ------------------------ | ------------------------------------------------------ |
+| `/`                    | 群組列表                                               |
+| `/g/:id`               | 帳本：快到期與待付款、結餘、未結項目、結算             |
+| `/g/:id/history`       | 結算紀錄：誰付誰多少、涵蓋哪些項目、復原               |
+| `/g/:id/members`       | 成員：停用／啟用、移出群組、產生邀請連結               |
 | `/g/:id/household`     | 登記空檔、垃圾車時段配對、無人車班承接、指派及完成家務 |
-| `/g/:id/notifications` | 查看站內通知及標記已讀                               |
-| `/join/:token`         | 開啟邀請連結，登入後自動加入群組（7 天有效）         |
+| `/g/:id/notifications` | 查看站內通知及標記已讀                                 |
+| `/join/:token`         | 開啟邀請連結，登入後自動加入群組（7 天有效）           |
 
 結算完成後會自動跳到結算紀錄，才看得到該轉多少錢給誰。
 
