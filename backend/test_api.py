@@ -149,7 +149,12 @@ def verify_milestone_3() -> None:
     assert client.put(f"{availability}/{ids[0]}", json=slot, headers=roommate).status_code == 200
     garbage = f"{root}/garbage-schedules"
     schedule = {"arrives_at": slot["starts_at"], "location": "巷口"}
-    assert client.post(garbage, json=schedule, headers=roommate).status_code == 403
+    # 任何成員都能維護垃圾車時間，不限管理員。
+    by_member = client.post(garbage, json=schedule, headers=roommate)
+    assert by_member.status_code == 201, by_member.text
+    member_row = f"{garbage}/{by_member.json()['id']}"
+    assert client.put(member_row, json={**schedule, "location": "路口"}, headers=roommate).status_code == 200
+    assert client.delete(member_row, headers=roommate).status_code == 204
     assert client.post(garbage, json=schedule, headers=outsider).status_code == 404
     arrival = client.post(garbage, json=schedule, headers=admin)
     assert arrival.status_code == 201, arrival.text
