@@ -5,6 +5,7 @@ export function useGroupInbox(groupId, onInboxChange) {
   const [inbox, setInbox] = useState(null);
   const [inboxError, setInboxError] = useState("");
   const [toast, setToast] = useState(null);
+  const [accessLost, setAccessLost] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -37,6 +38,7 @@ export function useGroupInbox(groupId, onInboxChange) {
       } catch (err) {
         if (signal.aborted) return;
         if ([401, 403, 404].includes(err.status)) {
+          if (err.status === 404) setAccessLost(true);
           setInbox(null);
           setToast(null);
           setInboxError(err.message);
@@ -55,5 +57,5 @@ export function useGroupInbox(groupId, onInboxChange) {
     };
   }, [groupId, onInboxChange]);
 
-  return { inbox, inboxError, toast };
+  return { inbox, inboxError, toast, accessLost };
 }

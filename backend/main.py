@@ -8,7 +8,7 @@ from typing import Dict, List, Optional, Tuple
 from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from auth import create_token, current_user, get_db, hash_password, verify_password
@@ -281,6 +281,31 @@ def group_detail(
             for m in members
         ],
     )
+
+
+@app.delete("/groups/{group_id}", status_code=204)
+def delete_group(
+    group_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)
+):
+    """僅建立者可永久刪除整個群組。"""
+    require_member(group_id, user, db)
+    group = db.get(Group, group_id, with_for_update=True)
+    if group is None:
+        raise HTTPException(404, "找不到群組")
+    require_admin(group, user)
+
+    # 在同一筆交易內通知所有仍有存取權的分頁，包含已停用的成員。
+    for member_id in db.scalars(
+        select(Member.id).where(Member.group_id == group_id, Member.status != "removed")
+    ):
+        signal_inbox(db, group_id, member_id)
+
+    # 分攤與轉帳會引用成員，須在群組刪除成員之前先透過各自的外鍵清除。
+    db.execute(delete(Expense).where(Expense.group_id == group_id))
+    db.execute(delete(Settlement).where(Settlement.group_id == group_id))
+    # 避免 ORM 先刪除成員，讓資料庫一併清除群組其餘的直接關聯。
+    db.execute(delete(Group).where(Group.id == group_id))
+    db.commit()
 
 
 @app.patch("/groups/{group_id}/members/{member_id}", response_model=GroupOut)

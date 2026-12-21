@@ -1,6 +1,9 @@
 import { useEffect, useRef } from "react";
 
-export default function ConfirmDialog({ title, children, onCancel, onConfirm }) {
+export default function ConfirmDialog({
+  title, children, onCancel, onConfirm,
+  confirmLabel = "確認", confirmDisabled = false, busy = false,
+}) {
   const dialog = useRef(null);
 
   useEffect(() => {
@@ -16,14 +19,14 @@ export default function ConfirmDialog({ title, children, onCancel, onConfirm }) 
       aria-labelledby="confirm-title"
       onCancel={(event) => {
         event.preventDefault();
-        onCancel();
+        if (!busy) onCancel();
       }}
     >
       <h2 id="confirm-title">{title}</h2>
       {children}
       <div className="actions">
-        <button type="button" className="ghost" onClick={onCancel}>取消</button>
-        <button type="button" onClick={onConfirm}>確認</button>
+        <button type="button" className="ghost" disabled={busy} onClick={onCancel}>取消</button>
+        <button type="button" disabled={busy || confirmDisabled} onClick={onConfirm}>{confirmLabel}</button>
       </div>
     </dialog>
   );

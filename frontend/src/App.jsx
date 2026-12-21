@@ -7,6 +7,7 @@ import GroupLayout from "./GroupLayout";
 import Ledger from "./Ledger";
 import History from "./History";
 import Members from "./Members";
+import GroupSettings from "./GroupSettings";
 import Join from "./Join";
 import Household from "./Household";
 import Notifications from "./Notifications";
@@ -45,6 +46,7 @@ export default function App() {
             <Route path="members" element={<Members />} />
             <Route path="household" element={<Household />} />
             <Route path="notifications" element={<Notifications />} />
+            <Route path="settings" element={<GroupSettings />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
