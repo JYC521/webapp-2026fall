@@ -109,18 +109,32 @@ export default function ExpenseForm({ groupId, members, myMemberId, editing, onS
             ))}
           </select>
         </label>
+        
         <label className="field">
           <span>支出日期</span>
           <input
             type="date"
             value={spentOn}
-            onChange={(e) => setSpentOn(e.target.value)}
+            onChange={(e) => {
+              const newDate = e.target.value;
+              setSpentOn(newDate);
+
+              if (dueOn && dueOn < newDate) {
+                setDueOn("");
+              }
+            }}
             required
           />
         </label>
+
         <label className="field">
           <span>繳款期限（選填）</span>
-          <input type="date" value={dueOn} onChange={(e) => setDueOn(e.target.value)} />
+          <input
+            type="date"
+            value={dueOn}
+            min={spentOn}
+            onChange={(e) => setDueOn(e.target.value)}
+          />
         </label>
       </div>
 

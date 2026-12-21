@@ -202,7 +202,6 @@ def list_garbage(group_id: int, user: CurrentUser, db: DB):
 @router.post("/garbage-schedules", response_model=GarbageScheduleOut, status_code=201)
 def create_garbage(group_id: int, body: GarbageScheduleIn, user: CurrentUser, db: DB):
     require_member(group_id, user, db)
-    require_admin(get_group(group_id, db), user)
     return save_garbage(db, GarbageSchedule(group_id=group_id), body)
 
 
@@ -240,7 +239,6 @@ def require_no_pending_garbage_chore(db: Session, schedule: GarbageSchedule) -> 
 @router.put("/garbage-schedules/{row_id}", response_model=GarbageScheduleOut)
 def update_garbage(group_id: int, row_id: int, body: GarbageScheduleIn, user: CurrentUser, db: DB):
     require_member(group_id, user, db)
-    require_admin(get_group(group_id, db), user)
     lock_garbage_assignments(db, group_id)
     row = group_row(db, GarbageSchedule, group_id, row_id, lock=True)
     if body.arrives_at != row.arrives_at:
@@ -251,7 +249,6 @@ def update_garbage(group_id: int, row_id: int, body: GarbageScheduleIn, user: Cu
 @router.delete("/garbage-schedules/{row_id}", status_code=204)
 def delete_garbage(group_id: int, row_id: int, user: CurrentUser, db: DB):
     require_member(group_id, user, db)
-    require_admin(get_group(group_id, db), user)
     lock_garbage_assignments(db, group_id)
     row = group_row(db, GarbageSchedule, group_id, row_id, lock=True)
     require_no_pending_garbage_chore(db, row)

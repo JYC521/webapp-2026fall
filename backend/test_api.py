@@ -149,7 +149,12 @@ def verify_milestone_3() -> None:
     assert client.put(f"{availability}/{ids[0]}", json=slot, headers=roommate).status_code == 200
     garbage = f"{root}/garbage-schedules"
     schedule = {"arrives_at": slot["starts_at"], "location": "巷口"}
-    assert client.post(garbage, json=schedule, headers=roommate).status_code == 403
+    # 任何成員都能維護垃圾車時間，不限管理員。
+    by_member = client.post(garbage, json=schedule, headers=roommate)
+    assert by_member.status_code == 201, by_member.text
+    member_row = f"{garbage}/{by_member.json()['id']}"
+    assert client.put(member_row, json={**schedule, "location": "路口"}, headers=roommate).status_code == 200
+    assert client.delete(member_row, headers=roommate).status_code == 204
     assert client.post(garbage, json=schedule, headers=outsider).status_code == 404
     arrival = client.post(garbage, json=schedule, headers=admin)
     assert arrival.status_code == 201, arrival.text
@@ -730,7 +735,55 @@ def verify_milestone_4() -> None:
     print("MS4 部署相容性、LINE 綁定、Webhook 與推播去重檢查通過")
 
 
+def verify_delete_group() -> None:
+    admin, mate, outsider = map(auth, ("deleteAdmin", "deleteMate", "deleteOther"))
+    group = client.post("/groups", json={"name": "刪除測試"}, headers=admin).json()
+    keep = client.post("/groups", json={"name": "保留群組"}, headers=admin).json()
+    root = f"/groups/{group['id']}"
+    token = client.post(f"{root}/invites", headers=admin).json()["token"]
+    join = f"/invites/{token}/join"
+    member = client.post(join, headers=mate).json()["my_member_id"]
+    payer = group["my_member_id"]
+    future = now() + timedelta(days=1)
+    expense = {
+        "payer_member_id": payer, "amount": 100, "description": "水費",
+        "spent_on": str(now().date()), "participant_member_ids": [payer, member],
+    }
+    settled = client.post(f"{root}/expenses", json=expense, headers=admin).json()
+    result = client.post(f"{root}/settlements", json={"expense_ids": [settled["id"]]}, headers=admin)
+    assert result.json()["transfers"]
+    assert client.post(f"{root}/expenses", json=expense, headers=admin).is_success
+    assert client.get(f"{root}/notifications", headers=mate).json()["items"]
+    assert client.post(f"{root}/availabilities", headers=mate, json={
+        "starts_at": future.isoformat(), "ends_at": (future + timedelta(hours=1)).isoformat(),
+    }).is_success
+    schedule = client.post(f"{root}/garbage-schedules", headers=admin, json={
+        "location": "門口", "arrives_at": future.isoformat(),
+    }).json()
+    assert client.post(f"{root}/chores", headers=admin, json={
+        "title": "倒垃圾", "scheduled_at": future.isoformat(),
+        "assigned_member_id": member, "garbage_schedule_id": schedule["id"],
+    }).is_success
+
+    assert client.delete(root).status_code == 401
+    assert client.delete(root, headers=outsider).status_code == 404
+    assert client.delete(root, headers=mate).status_code == 403
+    assert len(client.get(f"{root}/expenses", headers=admin).json()) == 2
+    result = client.delete(root, headers=admin)
+    assert result.status_code == 204 and not result.content
+    assert client.delete(root, headers=admin).status_code == 404
+    assert client.post(join, headers=outsider).status_code == 404
+    for headers in (admin, mate):
+        assert client.get(root, headers=headers).status_code == 404
+        assert client.get(f"{root}/notifications", headers=headers).status_code == 404
+    assert client.get("/groups", headers=mate).json() == []
+    assert client.get("/groups", headers=admin).json() == [keep]
+    assert client.delete(f"/groups/{keep['id']}", headers=admin).status_code == 204
+    print("刪除群組權限、關聯資料、邀請失效與群組隔離檢查通過")
+
+
 if __name__ == "__main__":
     main()
+    verify_delete_group()
     verify_milestone_3()
     verify_milestone_4()

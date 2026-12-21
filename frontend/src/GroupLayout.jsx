@@ -42,7 +42,7 @@ function GroupView({ groupId }) {
       // A refresh failure should not replace the user's current view or stop notifications.
     }
   }, [fetchGroup, applyGroup]);
-  const { inbox, inboxError, toast } = useGroupInbox(groupId, refreshFromInbox);
+  const { inbox, inboxError, toast, accessLost } = useGroupInbox(groupId, refreshFromInbox);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -77,13 +77,20 @@ function GroupView({ groupId }) {
   );
   const reload = useCallback(() => run(), [run]);
 
-  if (!data || String(data.group.id) !== groupId) {
+  if (accessLost || !data || String(data.group.id) !== groupId) {
+    const message = accessLost ? "群組已刪除，或你已無法存取此群組。" : error;
     return (
-      <main className="sheet">
-        <div className="block">
-          {error ? <p className="notice">{error}</p> : <p className="empty">載入中</p>}
-        </div>
-      </main>
+      <>
+        <Link className="quiet" to="/">
+          返回群組列表
+        </Link>
+
+        <main className="sheet">
+          <div className="block">
+            {message ? <p className="notice" role="alert">{message}</p> : <p className="empty">載入中</p>}
+          </div>
+        </main>
+      </>
     );
   }
 
@@ -110,6 +117,7 @@ function GroupView({ groupId }) {
             <NavLink to={`/g/${groupId}/notifications`}>
               通知{inbox?.unread_count > 0 && ` (${inbox.unread_count})`}
             </NavLink>
+            {group.i_am_admin && <NavLink to={`/g/${groupId}/settings`}>設定</NavLink>}
           </nav>
         </header>
 
